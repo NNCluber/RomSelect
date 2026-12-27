@@ -1,19 +1,22 @@
-RomSelect 1.6 (1.6.0) — MAME ROM manager
+RomSelect 1.7 (1.7.0) — MAME ROM manager
 Developer: NCluber • Created with the help of ChatGPT (OpenAI).
 Copyright © 2026 NCluber. Free use; no resale or paid redistribution.
-Provisional source repository: https://github.com/NNCluber/RomSelect (not published).
+Source repository: https://github.com/NNCluber/RomSelect (private).
 Independent of MAME and OpenAI.
 
 Requirements: Windows 10/11 x64 desktop; self-contained C#/.NET 8/WPF/SQLite.
 No separate .NET installation or administrator privileges needed for per-user installation.
 ROMs, BIOS and MAME executables are not supplied. Local MAME is needed to audit ROMs.
 
-Installation: launch RomSelect_Setup_1.6.exe, choose language, installation type, folder
+Installation: launch RomSelect_Setup_1.7.exe, choose language, installation type, folder
 and shortcuts. Configure ROM source, export and MAME folders, or skip. Export is created
 when copying. The executable is not digitally signed.
-Update: use the ZIP through Configuration > Updates > Check for updates; do not extract
+Update: use RomSelect_Update_1.7.zip through Configuration > Updates > Check for updates; do not extract
 manually. Version, SHA-256 and size are checked; publisher authenticity is not.
 Settings, catalog, selections, logs and audit history are retained.
+
+1.7: Correct the GitHub source repository link in About. Developer credit NCluber
+is unchanged. Releases are published on GitHub; the repository remains private.
 
 1.6: Genre and Subgenre columns and filters, row details and Arcade games only option.
 Subgenre choices follow the selected genre. The built-in normalized factual classification

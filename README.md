@@ -3,6 +3,11 @@
 Gestionnaire de collections de ROMs MAME pour Windows 10/11 x64.
 Développé par **NCluber** avec l'aide de ChatGPT (OpenAI).
 
+## Version 1.7.0
+Correction du lien GitHub dans À propos : https://github.com/NNCluber/RomSelect.
+Le crédit développeur NCluber est inchangé. Les [Releases](https://github.com/NNCluber/RomSelect/releases)
+sont générées par GitHub Actions ; le dépôt reste privé.
+
 ## Version 1.6.0
 Catalogue et identification des ROMs, genres et sous-genres, filtre Arcade,
 sélection, dépendances, audits MAME, destination Neo Geo séparée, 13 langues.

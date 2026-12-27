@@ -1,4 +1,4 @@
-RomSelect 1.6 — Gestionnaire de ROMs MAME
+RomSelect 1.7 — Gestionnaire de ROMs MAME
 ========================================
 Développeur : NCluber
 Créé avec l’aide de ChatGPT (OpenAI).
@@ -17,7 +17,7 @@ Linux, macOS et Android ne sont pas pris en charge.
 
 Installation
 ------------
-1. Lancer RomSelect_Setup_1.6.exe.
+1. Lancer RomSelect_Setup_1.7.exe.
 2. Sélectionner la langue, le type d’installation et le dossier.
 3. Choisir les raccourcis, puis lancer RomSelect.
 4. L’assistant propose les dossiers source, destination et MAME ; il est possible de les ignorer.
@@ -26,13 +26,20 @@ ne sont pas effacés. L’exécutable n’est pas signé numériquement ; vérif
 
 Mise à jour
 -----------
-1. Télécharger RomSelect_Update_1.6.zip sans le décompresser.
+1. Télécharger RomSelect_Update_1.7.zip sans le décompresser.
 2. Depuis RomSelect : Configuration > Mises à jour > Vérifier les mises à jour.
 3. Choisir le ZIP et confirmer. RomSelect vérifie le manifeste, la taille, le SHA-256 et la version.
 4. Le programme redémarre. Ne pas réinitialiser les données après une mise à jour ordinaire.
 Les paramètres, chemins, sélections, audits, historique et langue sont conservés.
 Le SHA-256 confirme l’intégrité vis-à-vis du manifeste, pas l’identité de l’éditeur.
 Installer uniquement les paquets obtenus auprès d’une source de confiance.
+
+Version 1.7 (1.7.0) — lien GitHub
+------------------------------------
+- Dans À propos, le lien pointe vers le dépôt GitHub NNCluber/RomSelect.
+- Le crédit développeur NCluber est conservé.
+- Les Releases sont distribuées via GitHub ; le dépôt reste privé.
+- Aucun changement fonctionnel de gestion des ROMs.
 
 Version 1.6 (1.6.0) — genres et arcade
 --------------------------------------
@@ -103,6 +110,7 @@ Pour la version portable, fermer le programme et supprimer uniquement son exécu
 
 Historique
 ----------
+1.7 : correction du lien GitHub et version de maintenance.
 1.6 : catégories et sous-catégories, filtre arcade, actualisation du référentiel.
 1.5 : langues, logo, engrenage Configuration, crédits développeur, droits d’utilisation.
 1.4.1 : correction du rendu des cases de sélection lors du recyclage des lignes.

@@ -39,7 +39,7 @@ public static class MameTools {
   }finally{if(File.Exists(temp))try{File.Delete(temp);}catch{}}
  }
  static HttpClient Http(){
-  var client=new HttpClient(){Timeout=TimeSpan.FromMinutes(15)};client.DefaultRequestHeaders.UserAgent.ParseAdd("RomSelect/1.6");return client;
+  var client=new HttpClient(){Timeout=TimeSpan.FromMinutes(15)};client.DefaultRequestHeaders.UserAgent.ParseAdd("RomSelect/1.7");return client;
  }
  public static async Task<string> VersionAsync(string exe,CancellationToken ct){
   var raw=await RunAsync(exe,["-help"],ct);var m=System.Text.RegularExpressions.Regex.Match(raw,@"MAME v(\d+\.\d+)");return m.Success?m.Groups[1].Value:"Inconnue";

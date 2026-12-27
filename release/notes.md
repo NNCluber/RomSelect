@@ -1,15 +1,15 @@
-# RomSelect 1.6
+# RomSelect 1.7
 
-Première release GitHub (dépôt privé). Application Windows 10/11 x64 autonome.
+Version de maintenance pour Windows 10/11 x64.
 
-- Genres et sous-genres, filtres adaptés et filtre des jeux d'arcade.
-- Référentiel de classification MAME 0.289 intégré.
-- Interface multilingue, export avec dépendances, audit MAME et export Neo Geo séparé.
+- Correction du lien GitHub dans Configuration > À propos : https://github.com/NNCluber/RomSelect.
+- Suppression de la mention de lien provisoire ; dépôt privé.
+- Titre et version de l’application et de l’installateur actualisés dans les 13 langues.
+- Développeur : NCluber, avec l’assistance de ChatGPT (inchangé).
+- Fonctionnalités de la version 1.6 conservées.
 
-**Installation :** RomSelect_Setup_1.6.exe.
-**Mise à jour :** RomSelect_Update_1.6.zip, sans décompression, depuis Configuration > Mises à jour.
-**Documentation :** LISEZMOI_RomSelect_1.6.txt.
+**Installation :** RomSelect_Setup_1.7.exe.
+**Mise à jour :** RomSelect_Update_1.7.zip, sans décompression, depuis Configuration > Mises à jour.
+**Documentation :** LISEZMOI_RomSelect_1.7.txt.
 
-Les fichiers sont recompilés depuis les sources du commit indiqué par le tag. Ils ne sont pas signés numériquement. SHA256SUMS.txt permet de vérifier leur intégrité. Aucun jeu, BIOS ou exécutable MAME n'est fourni.
-
-Développeur : NCluber, avec l'assistance de ChatGPT. Utilisation gratuite, revente et redistribution payante interdites. Les droits des composants tiers restent applicables.
+SHA256SUMS.txt permet de vérifier l’intégrité des fichiers non signés numériquement. Aucun jeu, BIOS ou exécutable MAME fourni. Utilisation gratuite ; revente et redistribution payante interdites. Les droits des composants tiers restent applicables.
