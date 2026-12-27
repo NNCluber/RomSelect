@@ -23,4 +23,4 @@ try{
  Assert(Updater.CurrentVersion=="1.5.0","exact previous v1.5 validator");
  string path=Path.GetFullPath(args[0]);Assert(Updater.FindLatest(Path.GetDirectoryName(path)!)==path,"v1.5 detects the new update");
  var package=await Updater.Prepare(path,"",CancellationToken.None);Assert(package.Manifest.Version==args[1]&&File.Exists(Path.Combine(package.Stage,"candidate.exe")),"v1.5 validates SHA256, x64 PE and version and stages executable");Updater.Clean(package.Stage);
-}finally{Directory.Delete(Files.DataDir,true);}
+}finally{Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();Directory.Delete(Files.DataDir,true);}
