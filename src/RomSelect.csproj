@@ -12,7 +12,7 @@
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
   <AssemblyName>RomSelect</AssemblyName>
-  <Version>1.7.0</Version>
+  <Version>1.8.0</Version>
   <Authors>NCluber</Authors><Company>NCluber</Company><Product>RomSelect</Product><Copyright>Copyright © 2026 NCluber</Copyright>
   <ApplicationIcon>Assets/romselect.ico</ApplicationIcon>
  </PropertyGroup>

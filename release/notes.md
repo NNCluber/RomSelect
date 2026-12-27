@@ -1,15 +1,14 @@
-# RomSelect 1.7
+# RomSelect 1.8
 
-Version de maintenance pour Windows 10/11 x64.
+- Recherche de la dernière Release stable GitHub directement dans Configuration > Mises à jour.
+- Comparaison de version et affichage des nouveautés ; téléchargement et installation sur confirmation.
+- Accès privé à NNCluber/RomSelect via jeton fine-grained, Contents: Read-only, enregistré dans le Gestionnaire d’identifiants Windows. Aucun jeton dans le code ni dans les données de RomSelect.
+- Vérification taille, SHA-256 de l’asset GitHub et manifeste ; conservation de la configuration et de l’exécutable précédent.
+- Le ZIP local et l’URL HTTPS restent disponibles. Les fonctionnalités de gestion des ROMs sont inchangées.
 
-- Correction du lien GitHub dans Configuration > À propos : https://github.com/NNCluber/RomSelect.
-- Suppression de la mention de lien provisoire ; dépôt privé.
-- Titre et version de l’application et de l’installateur actualisés dans les 13 langues.
-- Développeur : NCluber, avec l’assistance de ChatGPT (inchangé).
-- Fonctionnalités de la version 1.6 conservées.
+**Installation :** RomSelect_Setup_1.8.exe.
+**Mise à jour depuis 1.7 :** RomSelect_Update_1.8.zip (sans le décompresser).
+**Configuration du jeton :** consulter LISEZMOI_RomSelect_1.8.txt.
 
-**Installation :** RomSelect_Setup_1.7.exe.
-**Mise à jour :** RomSelect_Update_1.7.zip, sans décompression, depuis Configuration > Mises à jour.
-**Documentation :** LISEZMOI_RomSelect_1.7.txt.
-
-SHA256SUMS.txt permet de vérifier l’intégrité des fichiers non signés numériquement. Aucun jeu, BIOS ou exécutable MAME fourni. Utilisation gratuite ; revente et redistribution payante interdites. Les droits des composants tiers restent applicables.
+Windows 10/11 x64. Exécutable non signé ; le SHA-256 contrôle l’intégrité, pas l’identité de l’éditeur. Aucun jeu, BIOS ou MAME inclus.
+Développeur : NCluber, avec l’assistance de ChatGPT. Utilisation gratuite, revente et redistribution payante interdites.

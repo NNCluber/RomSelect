@@ -26,13 +26,13 @@ public static class SetupTools {
  public static bool IsSetup=>Path.GetFileNameWithoutExtension(Self).StartsWith("RomSelect_Setup",StringComparison.OrdinalIgnoreCase);
  public static void UpdateInstalledVersion(){try{if(Same(Registered(),Path.GetDirectoryName(Self))&&Path.GetFileName(Self).Equals("RomSelect.exe",StringComparison.OrdinalIgnoreCase)){using var k=Registry.CurrentUser.OpenSubKey(Key,true);k?.SetValue("DisplayVersion",Updater.CurrentVersion);k?.SetValue("Publisher","NCluber");}}catch{}}
  public static Window Wizard(){
-  var w=new Window{Title=L.Display("RomSelect 1.7 • Installation"),Width=680,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=(Brush)Application.Current.FindResource("Background")};
+  var w=new Window{Title=L.Display("RomSelect 1.8 • Installation"),Width=680,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=(Brush)Application.Current.FindResource("Background")};
   var p=new StackPanel{Margin=new Thickness(25)};w.Content=L.View(p);
   void Label(string s,double size=13,bool bold=false){p.Children.Add(new TextBlock{Text=L.Display(s),FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)});}
   Application.Current.MainWindow=w;
   w.Icon=L.Logo;L.Direction(w);
   p.Children.Add(new Image{Source=L.Logo,Width=70,Height=70,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,10)});
-  Label("Installer RomSelect 1.7",27,true);Label("Application Windows 64 bits autonome. Aucun droit administrateur ni installation de .NET requis.");
+  Label("Installer RomSelect 1.8",27,true);Label("Application Windows 64 bits autonome. Aucun droit administrateur ni installation de .NET requis.");
   var classic=new RadioButton{Content=L.View("Installation pour cet utilisateur (recommandée)"),IsChecked=true,Margin=new Thickness(0,6,0,8)};
   var portable=new RadioButton{Content=L.View("Application portable (sans inscription Windows)"),Margin=new Thickness(0,0,0,14)};
   p.Children.Add(classic);p.Children.Add(portable);Label("Dossier du programme",13,true);

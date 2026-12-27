@@ -1,0 +1,55 @@
+using RomSelect;
+using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text.Json;
+internal static class GitHubTests {
+ sealed class Handler(Func<HttpRequestMessage,HttpResponseMessage> respond):HttpMessageHandler {
+  protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct){ct.ThrowIfCancellationRequested();return Task.FromResult(respond(request));}
+ }
+ static void Assert(bool ok,string name){if(!ok)throw new Exception(name);Console.WriteLine("PASS "+name);}
+ static string Json(byte[] data,string tag="v1.9",bool draft=false,bool prerelease=false,string? digest=null,string? name=null)=>JsonSerializer.Serialize(new{
+  tag_name=tag,draft,prerelease,body="Sample release notes",
+  assets=new[]{new{id=42L,name=name??"RomSelect_Update_"+tag[1..]+".zip",size=(long)data.Length,state="uploaded",digest=digest??"sha256:"+Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant()}}
+ });
+ static HttpResponseMessage Reply(HttpStatusCode code,HttpContent? body=null)=>new(code){Content=body??new StringContent("")};
+ static HttpResponseMessage Redirect(string url){var r=Reply(HttpStatusCode.Found);r.Headers.Location=new Uri(url);return r;}
+ static async Task Reject(Func<Task> work,string message){try{await work();}catch(IOException){Assert(true,message);return;}throw new Exception("Expected rejection: "+message);}
+ public static async Task Run(string path){
+  byte[] bytes=[1,2,3,4,5];var token="github_pat_"+new string('x',60);var json=Json(bytes);
+  Assert(GitHubUpdates.ValidToken(token)&&!GitHubUpdates.ValidToken("token with spaces"),"fine-grained token format");
+  var rel=GitHubUpdates.ParseRelease(json);
+  Assert(rel.Version==new Version(1,9,0)&&rel.AssetId==42&&rel.Notes=="Sample release notes","GitHub stable release metadata and version normalization");
+  await Reject(()=>Task.FromResult(GitHubUpdates.ParseRelease(Json(bytes,prerelease:true))),"reject prereleases");
+  await Reject(()=>Task.FromResult(GitHubUpdates.ParseRelease(Json(bytes,draft:true))),"reject drafts");
+  await Reject(()=>Task.FromResult(GitHubUpdates.ParseRelease(Json(bytes,digest:""))),"require GitHub asset SHA-256");
+  await Reject(()=>Task.FromResult(GitHubUpdates.ParseRelease(Json(bytes,name:"unrelated.zip"))),"reject unexpected asset name");
+  using(var http=new HttpClient(new Handler(r=>{
+   Assert(r.RequestUri!.AbsoluteUri=="https://api.github.com/repos/NNCluber/RomSelect/releases/latest"&&r.Headers.Authorization?.Parameter==token,"metadata request uses exact repository and bearer token");
+   return Reply(HttpStatusCode.OK,new StringContent(json));
+  })))Assert((await GitHubUpdates.LatestAsync(http,token,CancellationToken.None)).Tag=="v1.9","read latest private release");
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.Unauthorized))))await Reject(()=>GitHubUpdates.LatestAsync(http,token,CancellationToken.None),"expired token rejected");
+  var file=Path.Combine(path,"testgithub.zip");int requests=0;
+  using(var http=new HttpClient(new Handler(r=>{
+   requests++;
+   if(requests==1){Assert(r.RequestUri!.AbsoluteUri.EndsWith("/releases/assets/42")&&r.Headers.Authorization?.Parameter==token,"asset API receives token");
+    return Redirect("https://release-assets.githubusercontent.com/test?signature=example");}
+   Assert(r.RequestUri!.Host=="release-assets.githubusercontent.com"&&r.Headers.Authorization==null,"token never forwarded to download redirect");
+   return Reply(HttpStatusCode.OK,new ByteArrayContent(bytes));
+  })))await GitHubUpdates.DownloadAsync(http,rel,token,file,null,CancellationToken.None);
+  Assert(File.ReadAllBytes(file).SequenceEqual(bytes),"GitHub ZIP download verified");File.Delete(file);
+  using(var http=new HttpClient(new Handler(r=>Redirect("https://example.com/file"))))await Reject(()=>GitHubUpdates.DownloadAsync(http,rel,token,file,null,CancellationToken.None),"reject untrusted redirect");
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.OK,new ByteArrayContent([1,2,3,4,6])))))await Reject(()=>GitHubUpdates.DownloadAsync(http,rel,token,file,null,CancellationToken.None),"reject ZIP hash mismatch");
+  Assert(!File.Exists(file),"failed download removes partial file");
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.OK,new ByteArrayContent([1,2,3])))))await Reject(()=>GitHubUpdates.DownloadAsync(http,rel,token,file,null,CancellationToken.None),"reject mismatched asset size");
+  Assert(!File.Exists(file),"size mismatch leaves no partial file");
+  if(OperatingSystem.IsWindows()){
+   var target="RomSelect/CI-test/"+Guid.NewGuid().ToString("N");
+   try{GitHubCredential.Save(target,token);}catch(IOException e)when(e.Message.Contains("(1312)")){Console.WriteLine("SKIP Credential Manager unavailable in noninteractive CI session");return;}
+   try{
+    Assert(GitHubCredential.Read(target)==token,"Windows Credential Manager isolated mock token round-trip");
+   }finally{GitHubCredential.Forget(target);}
+   Assert(GitHubCredential.Read(target)==null,"Windows Credential Manager forget credential");
+  }
+ }
+}

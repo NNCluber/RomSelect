@@ -15,7 +15,7 @@ public sealed record UpdateComplete(string OldCache,string HostCache,string Prog
 public sealed record UpdateHistory(string Target,string Backup,string Hash);
 public static class Updater {
  public const string PublishedUrl=""; // Reserved: set to trusted HTTPS release URL when published.
- public const string CurrentVersion="1.7.0";
+ public const string CurrentVersion="1.8.0";
  static string Root=>Path.Combine(Files.DataDir,"Updates");
  static string History=>Path.Combine(Root,"previous.json");
  static string Hash(string path){using var f=File.OpenRead(path);return Convert.ToHexString(SHA256.HashData(f));}
@@ -99,11 +99,16 @@ public static class Updater {
   foreach(var f in Directory.EnumerateFiles(folder,"RomSelect*.zip"))try{var m=ReadManifest(f);if(ParseVersion(m.Version)>ParseVersion(CurrentVersion))found.Add((f,ParseVersion(m.Version)));}catch{}
   return found.OrderByDescending(x=>x.version).FirstOrDefault().path;
  }
- public static async Task<(string Stage,UpdateManifest Manifest)> Prepare(string local,string url,CancellationToken ct){
+ public static Task<(string Stage,UpdateManifest Manifest)> Prepare(string local,string url,CancellationToken ct)=>PrepareCore(local,url,null,null,null,ct);
+ public static Task<(string Stage,UpdateManifest Manifest)> PrepareGitHub(GitHubRelease release,string? token,IProgress<(long Done,long Total)>? progress,CancellationToken ct)=>PrepareCore("","",release,token,progress,ct);
+ static async Task<(string Stage,UpdateManifest Manifest)> PrepareCore(string local,string url,GitHubRelease? release,string? token,IProgress<(long Done,long Total)>? progress,CancellationToken ct){
   Directory.CreateDirectory(Root);if(!Exporter.NoReparse(Root))throw new IOException("Dossier de mise à jour non sûr.");
   string stage=Path.Combine(Root,"stage-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(stage);
   try{
-   if(url!=""){
+   if(release!=null){
+    local=Path.Combine(stage,"package.zip");
+    await GitHubUpdates.DownloadAsync(release,token,local,progress,ct);
+   }else if(url!=""){
     if(!Uri.TryCreate(url,UriKind.Absolute,out var uri)||uri.Scheme!=Uri.UriSchemeHttps)throw new IOException("Une URL HTTPS directe est requise.");
     local=Path.Combine(stage,"package.zip");using var http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=true,MaxAutomaticRedirections=5}){Timeout=TimeSpan.FromMinutes(10)};
     using var response=await http.GetAsync(uri,HttpCompletionOption.ResponseHeadersRead,ct);response.EnsureSuccessStatusCode();if(response.RequestMessage?.RequestUri?.Scheme!=Uri.UriSchemeHttps)throw new IOException("Redirection non sécurisée.");
@@ -111,7 +116,7 @@ public static class Updater {
     await using var input=await response.Content.ReadAsStreamAsync(ct);await using var output=new FileStream(local,FileMode.CreateNew,FileAccess.Write);
     var buffer=new byte[131072];long total=0;int n;while((n=await input.ReadAsync(buffer,ct))>0){total+=n;if(total>400_000_000)throw new IOException("Paquet trop volumineux.");await output.WriteAsync(buffer.AsMemory(0,n),ct);}
    }
-   var m=ReadManifest(local);if(ParseVersion(m.Version)<=ParseVersion(CurrentVersion))throw new IOException("La version sélectionnée n'est pas plus récente que "+CurrentVersion+".");
+   var m=ReadManifest(local);if(release!=null&&ParseVersion(m.Version)!=release.Version)throw new IOException("Version du paquet GitHub différente de la publication.");if(ParseVersion(m.Version)<=ParseVersion(CurrentVersion))throw new IOException("La version sélectionnée n'est pas plus récente que "+CurrentVersion+".");
    string candidate=Path.Combine(stage,"candidate.exe");using(var archive=ZipFile.OpenRead(local)){var entry=archive.GetEntry("RomSelect.exe")!;await using var a=entry.Open();await using var b=new FileStream(candidate,FileMode.CreateNew,FileAccess.Write);await a.CopyToAsync(b,ct);}
    if(new FileInfo(candidate).Length!=m.Size||!Hash(candidate).Equals(m.Sha256,StringComparison.OrdinalIgnoreCase))throw new IOException("SHA-256 du programme incorrect.");
    ValidateCandidate(candidate,m);

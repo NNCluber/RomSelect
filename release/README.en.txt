@@ -1,4 +1,4 @@
-RomSelect 1.7 (1.7.0) — MAME ROM manager
+RomSelect 1.8 (1.8.0) — MAME ROM manager
 Developer: NCluber • Created with the help of ChatGPT (OpenAI).
 Copyright © 2026 NCluber. Free use; no resale or paid redistribution.
 Source repository: https://github.com/NNCluber/RomSelect (private).
@@ -8,12 +8,27 @@ Requirements: Windows 10/11 x64 desktop; self-contained C#/.NET 8/WPF/SQLite.
 No separate .NET installation or administrator privileges needed for per-user installation.
 ROMs, BIOS and MAME executables are not supplied. Local MAME is needed to audit ROMs.
 
-Installation: launch RomSelect_Setup_1.7.exe, choose language, installation type, folder
+Installation: launch RomSelect_Setup_1.8.exe, choose language, installation type, folder
 and shortcuts. Configure ROM source, export and MAME folders, or skip. Export is created
 when copying. The executable is not digitally signed.
-Update: use RomSelect_Update_1.7.zip through Configuration > Updates > Check for updates; do not extract
+Update: use RomSelect_Update_1.8.zip through Configuration > Updates > Check for updates; do not extract
 manually. Version, SHA-256 and size are checked; publisher authenticity is not.
 Settings, catalog, selections, logs and audit history are retained.
+
+1.8: Check and download the latest stable GitHub release from the application.
+Open Configuration > Updates > Check for updates > Check for the latest version on GitHub.
+For the private NNCluber/RomSelect repository, create a fine-grained personal access
+token restricted to RomSelect, Repository permissions: Contents (Read-only), with
+an expiry date. Metadata read permission is automatic.
+https://github.com/settings/personal-access-tokens/new
+Save the token in Configuration > Updates > Configure GitHub access. It is masked
+and stored in this user's Windows Credential Manager, not in the source or settings.
+Never share it. Remove it locally or revoke it separately on GitHub.
+The application compares versions, shows release notes, asks before downloading
+and installing, verifies the GitHub asset size and SHA-256 and the update manifest,
+and does not forward credentials to download redirects. Local ZIP remains available.
+The executable is not digitally signed. A checksum verifies integrity, not publisher
+identity. No background download is performed.
 
 1.7: Correct the GitHub source repository link in About. Developer credit NCluber
 is unchanged. Releases are published on GitHub; the repository remains private.

@@ -420,16 +420,18 @@ public partial class MainWindow : Window {
  }
  async void Update_Click(object sender,RoutedEventArgs e){
   if(cts!=null)return;var downloads=Updater.Downloads();string? latest=null;try{latest=Updater.FindLatest(downloads);}catch{}
-  int c=Choice("Vérifier les mises à jour","Version actuelle : "+Updater.CurrentVersion+"\nTéléchargements : "+downloads+"\n"+(latest==null?"Aucun paquet plus récent détecté.": "Paquet détecté : "+Path.GetFileName(latest))+"\nSeuls les paquets RomSelect avec manifeste et SHA-256 sont acceptés.",latest!=null?["Utiliser le paquet détecté","Choisir un fichier ZIP","URL HTTPS","Annuler"]:["Choisir un fichier ZIP","URL HTTPS","Annuler"]);
-  if(c<0)return;string file="",url="";
+  int c=Choice("Vérifier les mises à jour","Version actuelle : "+Updater.CurrentVersion+"\nTéléchargements : "+downloads+"\n"+(latest==null?"Aucun paquet plus récent détecté.": "Paquet détecté : "+Path.GetFileName(latest))+"\nSeuls les paquets RomSelect avec manifeste et SHA-256 sont acceptés.",latest!=null?["Rechercher la dernière version sur GitHub","Utiliser le paquet détecté","Choisir un fichier ZIP","URL HTTPS","Annuler"]:["Rechercher la dernière version sur GitHub","Choisir un fichier ZIP","URL HTTPS","Annuler"]);
+  if(c<0)return;if(c==0){await CheckGitHubUpdate();return;}c--;string file="",url="";
   if(latest!=null&&c==0)file=latest;
   else if((latest!=null&&c==1)||(latest==null&&c==0)){var d=new OpenFileDialog{Title=L.Display("Paquet de mise à jour RomSelect"),Filter=L.Display("Paquets RomSelect (*.zip)|*.zip"),CheckFileExists=true};if(Directory.Exists(downloads))d.InitialDirectory=downloads;if(d.ShowDialog()!=true)return;file=d.FileName;}
   else if((latest!=null&&c==2)||(latest==null&&c==1)){
-   var w=Dialog("URL directe de mise à jour");var p=new StackPanel{Margin=new Thickness(20)};p.Children.Add(new TextBlock{Text=L.Display("URL HTTPS d’un paquet RomSelect provenant d’une source de confiance. Aucun site officiel n’est configuré."),TextWrapping=TextWrapping.Wrap});var box=new TextBox{Text=L.Display(Updater.PublishedUrl),Margin=new Thickness(0,10,0,10)};p.Children.Add(box);var b=new Button{Content=L.View("Télécharger")};b.Click+=(s,a)=>{url=box.Text.Trim();w.DialogResult=true;};p.Children.Add(b);p.Children.Add(new Button{Content=L.View("Annuler"),IsCancel=true});w.Content=L.View(p);if(w.ShowDialog()!=true||url=="")return;
+   var w=Dialog("URL directe de mise à jour");var p=new StackPanel{Margin=new Thickness(20)};p.Children.Add(new TextBlock{Text=L.Display("URL HTTPS directe d’un paquet RomSelect provenant d’une source de confiance."),TextWrapping=TextWrapping.Wrap});var box=new TextBox{Text=L.Display(Updater.PublishedUrl),Margin=new Thickness(0,10,0,10)};p.Children.Add(box);var b=new Button{Content=L.View("Télécharger")};b.Click+=(s,a)=>{url=box.Text.Trim();w.DialogResult=true;};p.Children.Add(b);p.Children.Add(new Button{Content=L.View("Annuler"),IsCancel=true});w.Content=L.View(p);if(w.ShowDialog()!=true||url=="")return;
   }else return;
   if(Choice("Source de mise à jour","Paquet : "+(url!=""?url:file)+"\nLe SHA-256 vérifie l’intégrité, pas l’identité de l’éditeur. Installe uniquement un paquet auquel tu fais confiance.",["Vérifier le paquet","Annuler"])!=0)return;
   (string Stage,UpdateManifest Manifest)? package=null;await Busy("Vérification du paquet de mise à jour...",async token=>{package=await Updater.Prepare(file,url,token);});
-  if(package==null)return;var update=package.Value;
+  if(package==null)return;InstallPreparedUpdate(package.Value);
+ }
+ void InstallPreparedUpdate((string Stage,UpdateManifest Manifest) update){
   if(Choice("Installer RomSelect "+update.Manifest.Version,"L’application va se fermer puis redémarrer.\nLe catalogue, les sélections, les ROMs, les exports et MAME restent inchangés. L’exécutable actuel est mis en sauvegarde.",["Installer et redémarrer","Annuler"])!=0){Updater.Clean(update.Stage);return;}
   try{Persist();Updater.Launch(update.Stage,update.Manifest);Close();}catch(Exception ex){LocalizedMessage.Show(ex.Message,"Mise à jour");}
  }
