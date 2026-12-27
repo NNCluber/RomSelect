@@ -1,0 +1,81 @@
+name: Build and publish RomSelect
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'release/version.json'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: romselect-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Read release version
+        id: version
+        shell: pwsh
+        run: |
+          $m = Get-Content release/version.json -Raw | ConvertFrom-Json
+          if ([string]$m.label -notmatch '^\d+\.\d+(\.\d+)?$') { throw 'Invalid version label' }
+          "tag=v$($m.label)" >> $env:GITHUB_OUTPUT
+      - name: Compile, package and run compatibility tests
+        shell: pwsh
+        run: ./scripts/Build-Release.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: romselect-release
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: romselect-release
+          path: dist
+      - name: Verify and publish all release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; no asset will be overwritten."
+            exit 0
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag already exists; refusing to publish against an unverified tag."
+            exit 1
+          fi
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "RomSelect ${TAG#v}" --notes-file release/notes.md --draft
+          gh release edit "$TAG" --draft=false --latest
+          gh release view "$TAG" --json url,tagName,isDraft,assets
