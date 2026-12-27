@@ -1,0 +1,12 @@
+RomSelect — Conditions d’utilisation / Terms of use
+Copyright © 2026 NCluber.
+Utilisation libre et gratuite à des fins personnelles ou professionnelles. Revente ou
+redistribution payante interdite. Les autres droits réservés nécessitent l’autorisation
+du titulaire. Ces conditions ne remplacent pas les licences et droits des composants tiers.
+Le logiciel est fourni en l’état, sans garantie, dans les limites de la loi applicable.
+La publication éventuelle du code sur GitHub ne constitue pas l’octroi d’une licence open source.
+
+Free use for personal or professional purposes. Resale or paid redistribution prohibited.
+Other reserved rights require authorization from the copyright holder. This does not
+supersede third-party licenses or rights. Provided as is, without warranty, to the extent
+permitted by law. Future source publication does not itself grant an open-source license.

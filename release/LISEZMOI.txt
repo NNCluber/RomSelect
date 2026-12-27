@@ -1,0 +1,119 @@
+RomSelect 1.6 — Gestionnaire de ROMs MAME
+========================================
+Développeur : NCluber
+Créé avec l’aide de ChatGPT (OpenAI).
+© 2026 NCluber. Utilisation libre et gratuite ; revente et redistribution payante interdites.
+Code source : https://github.com/NNCluber/RomSelect (dépôt privé).
+Projet indépendant, sans affiliation avec MAME ou OpenAI.
+
+Configuration requise
+---------------------
+Windows 10 ou 11, 64 bits (x64), session utilisateur graphique.
+Application autonome C# / .NET 8 / WPF / SQLite. Pas d’installation de .NET ni de droits
+administrateur nécessaire pour une installation par utilisateur.
+MAME est facultatif pour le catalogue, requis pour vérifier les archives ou actualiser le
+référentiel depuis MAME. Aucun jeu, BIOS ni exécutable MAME n’est fourni.
+Linux, macOS et Android ne sont pas pris en charge.
+
+Installation
+------------
+1. Lancer RomSelect_Setup_1.6.exe.
+2. Sélectionner la langue, le type d’installation et le dossier.
+3. Choisir les raccourcis, puis lancer RomSelect.
+4. L’assistant propose les dossiers source, destination et MAME ; il est possible de les ignorer.
+Le dossier Export proposé est créé seulement au moment de la copie. Les dossiers existants
+ne sont pas effacés. L’exécutable n’est pas signé numériquement ; vérifier sa provenance.
+
+Mise à jour
+-----------
+1. Télécharger RomSelect_Update_1.6.zip sans le décompresser.
+2. Depuis RomSelect : Configuration > Mises à jour > Vérifier les mises à jour.
+3. Choisir le ZIP et confirmer. RomSelect vérifie le manifeste, la taille, le SHA-256 et la version.
+4. Le programme redémarre. Ne pas réinitialiser les données après une mise à jour ordinaire.
+Les paramètres, chemins, sélections, audits, historique et langue sont conservés.
+Le SHA-256 confirme l’intégrité vis-à-vis du manifeste, pas l’identité de l’éditeur.
+Installer uniquement les paquets obtenus auprès d’une source de confiance.
+
+Version 1.6 (1.6.0) — genres et arcade
+--------------------------------------
+- Colonnes Genre et Sous-genre, filtres indépendants et détail de la ROM.
+- Le filtre Sous-genre s’adapte au Genre choisi. La recherche prend en compte les genres.
+- Jeux d’arcade uniquement : affiche les jeux classés comme arcade conventionnelle.
+  Jeux d’argent, flippers, attractions, machines à récompenses, consoles, ordinateurs,
+  périphériques et catégories non classées sont masqués. Les jeux d’arcade Neo Geo sont
+  inclus ; utiliser le filtre Système pour les isoler ou les exclure.
+- Le filtre est indépendant de la validité de l’archive et de la qualité d’émulation.
+  Les cases déjà cochées restent cochées même si un filtre les masque.
+  Les dépendances restent résolues à l’export ; aucun filtre ne les supprime.
+- Classification intégrée : 50 368 identifiants (parents, clones, systèmes et périphériques)
+  issus de la classification MAME 0.289 ; 12 365 identifiants arcade selon les critères
+  de RomSelect. Ce ne sont pas des nombres de jeux uniques ni le nombre de ROMs présentes.
+- Référentiel de catégories distinct de MAME. Les identifiants manquants sont classés
+  à partir du parent déclaré, si disponible ; sinon Non classé. Un BIOS ou un périphérique
+  n’hérite pas du genre d’un jeu. Les sous-genres sont normalisés par RomSelect et ne
+  constituent pas une classification officielle ni exhaustive.
+- Dans Configuration > MAME et référentiel > Actualiser les genres :
+  télécharger les fichiers de classification depuis le dépôt progetto-SNAPS,
+  importer un catver.ini local ou restaurer le référentiel intégré.
+  L’import local utilise la catégorie pour déduire le type arcade ; le téléchargement
+  et le référentiel intégré utilisent aussi la liste des machines non mécaniques.
+  Les éventuelles différences de version sont indiquées dans Configuration.
+- Les éléments sont traduits dans les 13 langues de RomSelect (traductions automatiques,
+  certaines formulations peuvent nécessiter une correction). Les noms officiels et les
+  chemins ne sont pas traduits.
+
+Sources de classification
+-------------------------
+Données factuelles normalisées de CatVer 0.289 et Non Mechanical Arcade 0.289.
+Crédit : progetto-SNAPS / AntoPISA et contributeurs, https://www.progettosnaps.net/catver/
+Dépôt : https://github.com/AntoPISA/MAME_SupportFiles
+Les fichiers INI originaux ne sont pas incorporés dans la distribution. Les catégories
+normalisées, la distinction arcade et quelques classifications historiques de jeux
+sont utilisées comme métadonnées. Les droits des sources restent à leurs titulaires.
+Le filtre « jeux d’arcade uniquement » est indicatif : la classification externe et
+les choix de normalisation peuvent ne pas correspondre à tous les usages.
+
+Fonctionnement
+--------------
+- Scanner les archives ZIP/7z, ou importer une liste TXT/XLSX ; conserver l’historique
+  si la source n’est pas accessible.
+- Les cases cochées sont utilisées pour la copie ; les lignes surlignées (Ctrl/Maj+clic)
+  sont utilisées pour les audits manuels. Une case orange signale un jeu déjà exporté.
+- Prévisualiser les copies ; parents, BIOS, périphériques et CHD nécessaires sont résolus.
+  Neo Geo peut être dirigé vers un dossier dédié. Aucun remplacement sans confirmation.
+- Le pré-audit automatique peut être activé depuis Configuration. Les audits manuels
+  peuvent être interrompus et repris ; les résultats compatibles sont réutilisés.
+- Bonne / imparfaite / préliminaire : qualité de l’émulation annoncée par MAME.
+  Meilleur disponible : meilleur dump connu accepté malgré des limites ; ce n’est
+  ni une garantie de jouabilité ni la même chose qu’un résultat invalide.
+- Vérifier la source ou la destination avec MAME. Les journaux contiennent la sortie
+  détaillée. Un nettoyage des fichiers exportés non valides est proposé seulement
+  si les fichiers sont identifiés comme supprimables en sécurité et après confirmation.
+  La source n’est jamais nettoyée.
+- Configuration regroupe thème, langue, MAME, catégories, export, audits, mises à
+  jour et À propos.
+
+Données locales et désinstallation
+----------------------------------
+%LOCALAPPDATA%\RomSelect contient l’état, les résultats, journaux et référentiels importés.
+Le cache des genres est distinct (genres.tsv.gz) et facultatif.
+Une installation classique peut être désinstallée via Applications dans Windows ;
+les données, ROMs originales, exports et MAME restent conservés.
+Pour la version portable, fermer le programme et supprimer uniquement son exécutable.
+
+Historique
+----------
+1.6 : catégories et sous-catégories, filtre arcade, actualisation du référentiel.
+1.5 : langues, logo, engrenage Configuration, crédits développeur, droits d’utilisation.
+1.4.1 : correction du rendu des cases de sélection lors du recyclage des lignes.
+1.4 : centralisation de Configuration, info-bulles et clarification de la présence source.
+1.3 : pré-audit séparé, interruption et reprise.
+1.1/1.2 : assistant initial, audit source/destination, export Neo Geo séparé, mise à jour.
+
+Composants tiers
+----------------
+.NET, WPF et Microsoft.Data.Sqlite : licences respectives de Microsoft.
+SQLite : domaine public ; SQLitePCLRaw : licences des paquets respectifs.
+MAME et ses métadonnées : MAMEdev et contributeurs, https://www.mamedev.org/
+Catégories : progetto-SNAPS / AntoPISA. Les conditions de RomSelect ne remplacent
+pas les licences et les droits applicables aux éléments tiers.
