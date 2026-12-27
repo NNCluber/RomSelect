@@ -6,6 +6,8 @@ on:
     paths:
       - 'release/version.json'
       - '.github/workflows/publish.yml'
+      - 'scripts/Build-Release.ps1'
+      - 'tests/**'
   workflow_dispatch:
 
 permissions:
