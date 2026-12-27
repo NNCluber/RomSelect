@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace RomSelect;
 public sealed record GitHubRelease(string Tag,Version Version,string Notes,long AssetId,string AssetName,long Size,string Digest);
+public sealed class GitHubAccessException(string message):IOException(message) { }
 public static class GitHubUpdates {
  public const string Repository="NNCluber/RomSelect";
  public const string ReleasesPage="https://github.com/"+Repository+"/releases";
@@ -19,7 +20,7 @@ public static class GitHubUpdates {
  static HttpClient Client()=>new(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){Timeout=Timeout.InfiniteTimeSpan};
  static HttpRequestMessage Request(Uri uri,string accept,string? token){
   var r=new HttpRequestMessage(HttpMethod.Get,uri);
-  r.Headers.UserAgent.ParseAdd("RomSelect/1.8");r.Headers.Accept.ParseAdd(accept);
+  r.Headers.UserAgent.ParseAdd("RomSelect/1.9");r.Headers.Accept.ParseAdd(accept);
   if(uri.Host.Equals("api.github.com",StringComparison.OrdinalIgnoreCase)){
    r.Headers.Add("X-GitHub-Api-Version","2022-11-28");
    if(token!=null){if(!ValidToken(token))throw new IOException("Jeton GitHub invalide.");r.Headers.Authorization=new AuthenticationHeaderValue("Bearer",token);}
@@ -27,9 +28,10 @@ public static class GitHubUpdates {
   return r;
  }
  static void Check(HttpResponseMessage r){
-  if(r.StatusCode==HttpStatusCode.Unauthorized)throw new IOException("Jeton GitHub expiré ou invalide. Configure à nouveau l’accès GitHub.");
-  if(r.StatusCode==HttpStatusCode.NotFound)throw new IOException("Dépôt ou publication GitHub inaccessible. Vérifie le jeton et ses droits de lecture.");
-  if(r.StatusCode==HttpStatusCode.Forbidden||r.StatusCode==(HttpStatusCode)429)throw new IOException("Accès GitHub refusé ou limite API atteinte. Vérifie les droits du jeton ou réessaie plus tard.");
+  if(r.StatusCode==HttpStatusCode.Unauthorized)throw new GitHubAccessException("Jeton GitHub expiré ou invalide. Configure à nouveau l’accès GitHub.");
+  if(r.StatusCode==HttpStatusCode.NotFound)throw new GitHubAccessException("Dépôt ou publication GitHub inaccessible. Vérifie le jeton et ses droits de lecture.");
+  if(r.StatusCode==HttpStatusCode.Forbidden)throw new GitHubAccessException("Accès GitHub refusé ou limite API atteinte. Vérifie les droits du jeton ou réessaie plus tard.");
+  if(r.StatusCode==(HttpStatusCode)429)throw new IOException("Accès GitHub refusé ou limite API atteinte. Vérifie les droits du jeton ou réessaie plus tard.");
   if(!r.IsSuccessStatusCode)throw new IOException("GitHub : erreur HTTP "+(int)r.StatusCode+".");
  }
  static bool SafeRedirect(Uri u)=>u.IsAbsoluteUri&&u.Scheme==Uri.UriSchemeHttps&&u.IsDefaultPort&&u.UserInfo==""&&
@@ -51,6 +53,18 @@ public static class GitHubUpdates {
   var notes=root.TryGetProperty("body",out var body)&&body.ValueKind==JsonValueKind.String?body.GetString()??"":"";
   if(notes.Length>6000)notes=notes[..6000]+"…";
   return new(tag,version,notes,id,name,size,digest[7..]);
+ }
+ public static async Task<(GitHubRelease Release,string? Token)> LatestPreferredAsync(Func<string?> readCredential,CancellationToken ct){
+  using var http=Client();return await LatestPreferredAsync(http,readCredential,ct);
+ }
+ internal static async Task<(GitHubRelease Release,string? Token)> LatestPreferredAsync(HttpClient http,Func<string?> readCredential,CancellationToken ct){
+  try{return (await LatestAsync(http,null,ct),null);}
+  catch(GitHubAccessException){
+   ct.ThrowIfCancellationRequested();
+   var token=readCredential();
+   if(token==null)throw;
+   return (await LatestAsync(http,token,ct),token);
+  }
  }
  public static async Task<GitHubRelease> LatestAsync(string? token,CancellationToken ct){
   using var http=Client();return await LatestAsync(http,token,ct);

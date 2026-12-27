@@ -26,16 +26,20 @@ public partial class MainWindow {
  }
  async Task CheckGitHubUpdate(){
   string? credential=null;
-  try{
-   credential=GitHubCredential.Read();
-   if(credential==null){
-    var c=Choice("Accès GitHub","Le dépôt GitHub est privé. Configure un jeton de lecture ou tente un accès sans jeton si le dépôt est devenu public.",["Configurer l’accès GitHub","Continuer sans jeton","Annuler"]);
-    if(c==0){if(!ConfigureGitHubToken())return;credential=GitHubCredential.Read();if(credential==null)return;}
-    else if(c!=1)return;
-   }
-  }catch(Exception ex){LocalizedMessage.Show(ex.Message,"GitHub");return;}
   GitHubRelease? release=null;
-  await Busy("Recherche de la dernière version GitHub...",async ct=>{release=await GitHubUpdates.LatestAsync(credential,ct);});
+  GitHubAccessException? denied=null;
+  await Busy("Recherche de la dernière version GitHub...",async ct=>{
+   try{var result=await GitHubUpdates.LatestPreferredAsync(GitHubCredential.Read,ct);release=result.Release;credential=result.Token;}
+   catch(GitHubAccessException ex){ct.ThrowIfCancellationRequested();denied=ex;}
+  });
+  if(release==null&&denied!=null){
+   if(Choice("Accès GitHub",denied.Message,["Configurer l’accès GitHub","Annuler"])!=0)return;
+   if(!ConfigureGitHubToken())return;
+   await Busy("Recherche de la dernière version GitHub...",async ct=>{
+    credential=GitHubCredential.Read();
+    if(credential!=null)release=await GitHubUpdates.LatestAsync(credential,ct);
+   });
+  }
   if(release==null)return;
   var rel=release;
   if(rel.Version<=Version.Parse(Updater.CurrentVersion)){

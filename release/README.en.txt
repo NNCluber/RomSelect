@@ -1,4 +1,4 @@
-RomSelect 1.8 (1.8.0) — MAME ROM manager
+RomSelect 1.9 (1.9.0) — MAME ROM manager
 Developer: NCluber • Created with the help of ChatGPT (OpenAI).
 Copyright © 2026 NCluber. Free use; no resale or paid redistribution.
 Source repository: https://github.com/NNCluber/RomSelect (private).
@@ -8,12 +8,16 @@ Requirements: Windows 10/11 x64 desktop; self-contained C#/.NET 8/WPF/SQLite.
 No separate .NET installation or administrator privileges needed for per-user installation.
 ROMs, BIOS and MAME executables are not supplied. Local MAME is needed to audit ROMs.
 
-Installation: launch RomSelect_Setup_1.8.exe, choose language, installation type, folder
+Installation: launch RomSelect_Setup_1.9.exe, choose language, installation type, folder
 and shortcuts. Configure ROM source, export and MAME folders, or skip. Export is created
 when copying. The executable is not digitally signed.
-Update: use RomSelect_Update_1.8.zip through Configuration > Updates > Check for updates; do not extract
+Update: use RomSelect_Update_1.9.zip through Configuration > Updates > Check for updates; do not extract
 manually. Version, SHA-256 and size are checked; publisher authenticity is not.
 Settings, catalog, selections, logs and audit history are retained.
+
+1.9: Try GitHub anonymously first. No account or token is needed for a public
+repository. If access is denied, use the saved Windows credential or offer token
+configuration. Network or invalid metadata errors do not prompt for a token.
 
 1.8: Check and download the latest stable GitHub release from the application.
 Open Configuration > Updates > Check for updates > Check for the latest version on GitHub.

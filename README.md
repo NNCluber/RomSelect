@@ -3,6 +3,10 @@
 Gestionnaire de collections de ROMs MAME pour Windows 10/11 x64.
 Développé par **NCluber** avec l'aide de ChatGPT (OpenAI).
 
+## Version 1.9.0
+Recherche GitHub anonyme prioritaire, sans compte ni jeton pour un dépôt public.
+Le jeton enregistré est utilisé uniquement lorsque l’accès anonyme est refusé.
+
 ## Version 1.8.0
 Recherche, téléchargement et installation de la dernière Release stable depuis GitHub.
 Le jeton fine-grained en lecture seule (dépôt RomSelect, Contents: Read-only) est

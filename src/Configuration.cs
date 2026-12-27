@@ -6,7 +6,7 @@ namespace RomSelect;
 public partial class MainWindow {
  void Configuration_Click(object sender,RoutedEventArgs e){
   if(cts!=null)return;
-  var w=Dialog("Configuration • RomSelect 1.8",840,650);w.ResizeMode=ResizeMode.CanResize;w.MinWidth=680;w.MinHeight=480;
+  var w=Dialog("Configuration • RomSelect 1.9",840,650);w.ResizeMode=ResizeMode.CanResize;w.MinWidth=680;w.MinHeight=480;
   var layout=new DockPanel{Margin=new Thickness(18)};
   var close=new Button{Content=L.View("Fermer"),IsCancel=true,HorizontalAlignment=HorizontalAlignment.Right,MinWidth=120};DockPanel.SetDock(close,Dock.Bottom);layout.Children.Add(close);
   var tabs=new TabControl{TabStripPlacement=Dock.Left,Margin=new Thickness(0,0,0,12),BorderThickness=new Thickness(1)};
@@ -80,13 +80,12 @@ public partial class MainWindow {
   Button(update,"Configurer l’accès GitHub","Enregistrer ou remplacer le jeton de lecture dans Windows.",()=>ConfigureGitHubToken(),true);
   Button(update,"Supprimer le jeton GitHub","Supprimer le jeton enregistré sur ce PC.",()=>ForgetGitHubToken(),true);
   Button(update,"Ouvrir les Releases GitHub","Consulter les versions publiées.",()=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(GitHubUpdates.ReleasesPage){UseShellExecute=true});}catch{LocalizedMessage.Show("Impossible d’ouvrir GitHub.","GitHub");}});
-  var about=Page("À propos","RomSelect 1.8","Gestionnaire de ROMs MAME pour Windows x64.");
+  var about=Page("À propos","RomSelect 1.9","Gestionnaire de ROMs MAME pour Windows x64.");
   about.Children.Insert(0,new Image{Source=L.Logo,Width=88,Height=88,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,12)});
   Label(about,"Développeur : NCluber");
   Label(about,"Créé avec l’aide de l’intelligence artificielle ChatGPT (OpenAI).");
   Label(about,"© 2026 NCluber. Utilisation libre et gratuite. Revente et redistribution payante interdites.");
   Label(about,"Projet indépendant, sans affiliation avec MAME ou OpenAI. Les composants tiers conservent leurs licences.");
-  Label(about,"Code source : dépôt GitHub privé.");
   Button(about,"https://github.com/NNCluber/RomSelect","Ouvrir le dépôt de code source sur GitHub.",()=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/NNCluber/RomSelect"){UseShellExecute=true});}catch(Exception ex){LocalizedMessage.Show(ex.Message,"RomSelect");}});
   Label(about,"C# • .NET 8 • WPF • SQLite");
   Label(about,"Référentiel : "+catalog.Version);

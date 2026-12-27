@@ -20,8 +20,8 @@ try{
  var parsed=GenreCatalog.Parse(";; catver.ini 0.290\n[Category]\na=Fighter / 2.5D\nb=Computer / Home System\n[VerAdded]\na=0.001",null,"Import local");Assert(parsed.Entries.Count==2&&parsed.Entries["a"].Arcade&&!parsed.Entries["b"].Arcade,"INI import limits parsing to Category");
  bool rejected=false;try{GenreCatalog.Parse("[VerAdded]\na=0.001",null,"Import local");}catch(IOException){rejected=true;}Assert(rejected,"reject malformed import");
  parsed.Save();Assert(GenreCatalog.Load().Entries.Count==2,"custom categories persist independently");File.Delete(GenreCatalog.CachePath);Assert(GenreCatalog.Load().Version=="0.289","restore embedded categories");
- Assert(Updater.CurrentVersion=="1.7.0","exact previous v1.7 validator");
- string path=Path.GetFullPath(args[0]);Assert(Updater.FindLatest(Path.GetDirectoryName(path)!)==path,"v1.7 detects the new update");
- var package=await Updater.Prepare(path,"",CancellationToken.None);Assert(package.Manifest.Version==args[1]&&File.Exists(Path.Combine(package.Stage,"candidate.exe")),"v1.7 validates SHA256, x64 PE and version and stages executable");Updater.Clean(package.Stage);
+ Assert(Updater.CurrentVersion=="1.8.0","exact previous v1.8 validator");
+ string path=Path.GetFullPath(args[0]);Assert(Updater.FindLatest(Path.GetDirectoryName(path)!)==path,"v1.8 detects the new update");
+ var package=await Updater.Prepare(path,"",CancellationToken.None);Assert(package.Manifest.Version==args[1]&&File.Exists(Path.Combine(package.Stage,"candidate.exe")),"v1.8 validates SHA256, x64 PE and version and stages executable");Updater.Clean(package.Stage);
  await GitHubTests.Run(Files.DataDir);
 }finally{Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();Directory.Delete(Files.DataDir,true);}

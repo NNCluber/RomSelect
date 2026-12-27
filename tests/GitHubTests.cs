@@ -29,6 +29,35 @@ internal static class GitHubTests {
    return Reply(HttpStatusCode.OK,new StringContent(json));
   })))Assert((await GitHubUpdates.LatestAsync(http,token,CancellationToken.None)).Tag=="v1.9","read latest private release");
   using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.Unauthorized))))await Reject(()=>GitHubUpdates.LatestAsync(http,token,CancellationToken.None),"expired token rejected");
+  int reads=0, attempts=0;
+  using(var http=new HttpClient(new Handler(r=>{
+   Assert(r.Headers.Authorization==null,"public request carries no token");
+   return Reply(HttpStatusCode.OK,new StringContent(json));
+  }))){
+   var publicResult=await GitHubUpdates.LatestPreferredAsync(http,()=>{reads++;return token;},CancellationToken.None);
+   Assert(publicResult.Token==null&&reads==0&&publicResult.Release.Tag=="v1.9","public release never accesses stored credentials");
+  }
+  using(var http=new HttpClient(new Handler(r=>{
+   attempts++;
+   if(attempts==1){Assert(r.Headers.Authorization==null,"private discovery starts anonymously");return Reply(HttpStatusCode.NotFound);}
+   Assert(r.Headers.Authorization?.Parameter==token,"private retry uses saved credential");
+   return Reply(HttpStatusCode.OK,new StringContent(json));
+  }))){
+   var privateResult=await GitHubUpdates.LatestPreferredAsync(http,()=>{reads++;return token;},CancellationToken.None);
+   Assert(privateResult.Token==token&&reads==1&&attempts==2,"private repository falls back to saved token");
+  }
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.NotFound)))){
+   try{await GitHubUpdates.LatestPreferredAsync(http,()=>null,CancellationToken.None);throw new Exception("Missing access exception");}
+   catch(GitHubAccessException){Assert(true,"private repository without token requires authorization");}
+  }
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.InternalServerError)))){
+   await Reject(()=>GitHubUpdates.LatestPreferredAsync(http,()=>{reads++;return token;},CancellationToken.None),"server error is not an authentication prompt");
+   Assert(reads==1,"server error never accesses credentials");
+  }
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.OK,new StringContent("not json"))))){
+   await Reject(()=>GitHubUpdates.LatestPreferredAsync(http,()=>{reads++;return token;},CancellationToken.None),"invalid metadata is not an authentication prompt");
+   Assert(reads==1,"malformed release never accesses credentials");
+  }
   var file=Path.Combine(path,"testgithub.zip");int requests=0;
   using(var http=new HttpClient(new Handler(r=>{
    requests++;
