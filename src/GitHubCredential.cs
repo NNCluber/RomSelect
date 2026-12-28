@@ -26,6 +26,7 @@ public static class GitHubCredential {
  [return:MarshalAs(UnmanagedType.Bool)] static extern bool DeleteNative(string target,uint type,uint flags);
  [DllImport("advapi32.dll")] static extern void CredFree(IntPtr value);
  static IOException Error(int error)=>new("Gestionnaire d’identifiants Windows indisponible ("+error+").");
+ public static bool Exists(){if(!ReadNative(Target,Generic,0,out var ptr))return false;CredFree(ptr);return true;}
  public static string? Read()=>Read(Target);
  internal static string? Read(string target){
   if(!ReadNative(target,Generic,0,out var ptr)){var error=Marshal.GetLastWin32Error();if(error==NotFound)return null;throw Error(error);}

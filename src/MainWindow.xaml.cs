@@ -29,13 +29,16 @@ public partial class MainWindow : Window {
   saveTimer.Tick+=(s,e)=>{saveTimer.Stop();Persist();};
   state.AuditMode=state.AuditMode=="none"?"none":"all";ready=true;UpdateAuditOptions();Theme();Rebuild();Paths();
   Loaded+=async(s,e)=>{
+   try {
    bool wasConfigured=state.WizardDone||state.Source!=""||state.Destination!=""||state.MameFolder!="";
    if(!wasConfigured){await Wizard();return;}
    if(Directory.Exists(state.Source)){
     int choice=Choice("Dossier source trouvé",state.Source+"\n\nConserver ce dossier et actualiser le catalogue ?",["Conserver et scanner","Conserver sans scanner","Choisir un autre dossier"]);
     if(choice==0)await Scan();else if(choice==2&&ChooseSource())await Scan();
    }else if(Choice("Dossier source indisponible",state.Source+"\nLe catalogue et les sélections sont conservés.",["Choisir un dossier","Ignorer"])==0&&ChooseSource())await Scan();
+   } finally { _=StartupUpdateCheckAsync(); }
   };
+  Closed+=(s,e)=>startupUpdateCancellation.Cancel();
   Closing+=(s,e)=>{if(cts!=null){if(LocalizedMessage.Show("Une opération est en cours. L'annuler ?","RomSelect",MessageBoxButton.YesNo)!=MessageBoxResult.Yes){e.Cancel=true;return;}cts.Cancel();e.Cancel=true;return;}saveTimer.Stop();Persist();};
  }
  void Persist(){try{Files.SaveState(state);}catch(Exception ex){Footer.Text=L.Display("Erreur de sauvegarde : "+ex.Message);}}

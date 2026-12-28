@@ -1,4 +1,4 @@
-RomSelect 1.9 — Gestionnaire de ROMs MAME
+RomSelect 1.10 — Gestionnaire de ROMs MAME
 ========================================
 Développeur : NCluber
 Créé avec l’aide de ChatGPT (OpenAI).
@@ -17,7 +17,7 @@ Linux, macOS et Android ne sont pas pris en charge.
 
 Installation
 ------------
-1. Lancer RomSelect_Setup_1.9.exe.
+1. Lancer RomSelect_Setup_1.10.exe.
 2. Sélectionner la langue, le type d’installation et le dossier.
 3. Choisir les raccourcis, puis lancer RomSelect.
 4. L’assistant propose les dossiers source, destination et MAME ; il est possible de les ignorer.
@@ -26,13 +26,21 @@ ne sont pas effacés. L’exécutable n’est pas signé numériquement ; vérif
 
 Mise à jour
 -----------
-1. Télécharger RomSelect_Update_1.9.zip sans le décompresser.
+1. Télécharger RomSelect_Update_1.10.zip sans le décompresser.
 2. Depuis RomSelect : Configuration > Mises à jour > Vérifier les mises à jour.
 3. Choisir le ZIP et confirmer. RomSelect vérifie le manifeste, la taille, le SHA-256 et la version.
 4. Le programme redémarre. Ne pas réinitialiser les données après une mise à jour ordinaire.
 Les paramètres, chemins, sélections, audits, historique et langue sont conservés.
 Le SHA-256 confirme l’intégrité vis-à-vis du manifeste, pas l’identité de l’éditeur.
 Installer uniquement les paquets obtenus auprès d’une source de confiance.
+
+Version 1.10 (1.10.0)
+- Aide consultable hors connexion dans les 13 langues, avec recherche et explications des commandes, colonnes, filtres, audits et exports.
+- Recherche automatique des mises à jour GitHub au démarrage, activée par défaut et configurable ; aucun téléchargement ou installation sans confirmation.
+- Options du jeton GitHub masquées pour un dépôt public, sauf suppression d’un jeton enregistré.
+- Notes Markdown lisibles, versions et taille fixes, notes traduites avec repli sur l’anglais.
+- Soutien facultatif via Ko-fi ; GitHub en anglais et documentation multilingue.
+https://ko-fi.com/M6F12DAJCX
 
 Version 1.9 (1.9.0) — accès GitHub public sans authentification
 ----------------------------------------------------------

@@ -1,4 +1,4 @@
-RomSelect 1.9 (1.9.0) — MAME ROM manager
+RomSelect 1.10 (1.10.0) — MAME ROM manager
 Developer: NCluber • Created with the help of ChatGPT (OpenAI).
 Copyright © 2026 NCluber. Free use; no resale or paid redistribution.
 Source repository: https://github.com/NNCluber/RomSelect (private).
@@ -8,12 +8,20 @@ Requirements: Windows 10/11 x64 desktop; self-contained C#/.NET 8/WPF/SQLite.
 No separate .NET installation or administrator privileges needed for per-user installation.
 ROMs, BIOS and MAME executables are not supplied. Local MAME is needed to audit ROMs.
 
-Installation: launch RomSelect_Setup_1.9.exe, choose language, installation type, folder
+Installation: launch RomSelect_Setup_1.10.exe, choose language, installation type, folder
 and shortcuts. Configure ROM source, export and MAME folders, or skip. Export is created
 when copying. The executable is not digitally signed.
-Update: use RomSelect_Update_1.9.zip through Configuration > Updates > Check for updates; do not extract
+Update: use RomSelect_Update_1.10.zip through Configuration > Updates > Check for updates; do not extract
 manually. Version, SHA-256 and size are checked; publisher authenticity is not.
 Settings, catalog, selections, logs and audit history are retained.
+
+1.10.0
+- Searchable offline help in all 13 languages, including explanations of commands, columns, filters, audits and exports.
+- Automatic GitHub update check at startup, enabled by default and configurable; no download or installation without confirmation.
+- GitHub token controls are hidden for a public repository, except removal of a saved token.
+- Readable Markdown release notes, fixed version and size information, localized notes with English fallback.
+- Voluntary support via Ko-fi; English GitHub release notes and multilingual documentation.
+https://ko-fi.com/M6F12DAJCX
 
 1.9: Try GitHub anonymously first. No account or token is needed for a public
 repository. If access is denied, use the saved Windows credential or offer token

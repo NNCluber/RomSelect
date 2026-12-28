@@ -62,7 +62,7 @@ public sealed class GenreCatalog {
   return Encoding.UTF8.GetString(ms.ToArray());
  }
  public static async Task<GenreCatalog> Download(CancellationToken ct){
-  using var c=new HttpClient{Timeout=TimeSpan.FromSeconds(90)};c.DefaultRequestHeaders.UserAgent.ParseAdd("RomSelect/1.9");
+  using var c=new HttpClient{Timeout=TimeSpan.FromSeconds(90)};c.DefaultRequestHeaders.UserAgent.ParseAdd("RomSelect/1.10");
   var a=Fetch(c,BaseUrl+"catver.ini/catver.ini",ct);var b=Fetch(c,BaseUrl+"category.ini/Non%20Mechanical%20Arcade.ini",ct);await Task.WhenAll(a,b);return Parse(await a,await b,"progetto-SNAPS");
  }
  public GameGenre Resolve(string id,Meta? meta,IReadOnlyDictionary<string,Meta> index){

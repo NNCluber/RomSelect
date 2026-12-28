@@ -6,7 +6,7 @@ namespace RomSelect;
 public partial class MainWindow {
  void Configuration_Click(object sender,RoutedEventArgs e){
   if(cts!=null)return;
-  var w=Dialog("Configuration • RomSelect 1.9",840,650);w.ResizeMode=ResizeMode.CanResize;w.MinWidth=680;w.MinHeight=480;
+  var w=Dialog("Configuration • RomSelect 1.10",840,650);w.ResizeMode=ResizeMode.CanResize;w.MinWidth=680;w.MinHeight=480;
   var layout=new DockPanel{Margin=new Thickness(18)};
   var close=new Button{Content=L.View("Fermer"),IsCancel=true,HorizontalAlignment=HorizontalAlignment.Right,MinWidth=120};DockPanel.SetDock(close,Dock.Bottom);layout.Children.Add(close);
   var tabs=new TabControl{TabStripPlacement=Dock.Left,Margin=new Thickness(0,0,0,12),BorderThickness=new Thickness(1)};
@@ -22,8 +22,8 @@ public partial class MainWindow {
   }
   void Label(Panel p,string text){var t=new TextBlock{Text=L.Display(text),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,8,0,5)};t.SetResourceReference(TextBlock.ForegroundProperty,"Muted");p.Children.Add(t);}
   TextBox Field(Panel p,string value,string tip){var t=new TextBox{Text=L.Display(value),IsReadOnly=true,ToolTip=L.View(tip),Margin=new Thickness(0,0,0,7)};p.Children.Add(t);return t;}
-  void Button(Panel p,string label,string tip,Action action,bool closeFirst=false){
-   var b=new Button{Content=L.View(label),ToolTip=L.View(tip),HorizontalContentAlignment=HorizontalAlignment.Center};b.Click+=(s,e)=>{if(closeFirst){after=action;w.Close();}else action();};p.Children.Add(b);
+  Button Button(Panel p,string label,string tip,Action action,bool closeFirst=false){
+   var b=new Button{Content=L.View(label),ToolTip=L.View(tip),HorizontalContentAlignment=HorizontalAlignment.Center};b.Click+=(s,e)=>{if(closeFirst){after=action;w.Close();}else action();};p.Children.Add(b);return b;
   }
   var general=Page("Général","Paramètres généraux","Apparence et dossiers courants. Les réglages sont enregistrés immédiatement.");
   var light=new RadioButton{Content=L.View("Thème clair"),IsChecked=!state.Dark,Margin=new Thickness(0,4,0,8),ToolTip=L.View("Utiliser l’interface claire.")};
@@ -75,18 +75,34 @@ public partial class MainWindow {
   Button(audit,"Ouvrir le dossier des journaux","Consulter les détails des vérifications précédentes.",()=>Logs_Click(this,new RoutedEventArgs()));
   var update=Page("Mises à jour","Mises à jour","Rechercher une nouvelle version sur GitHub ou installer un paquet local ou via HTTPS.");
   Label(update,"Version installée : "+Updater.CurrentVersion);
+  var startup=new CheckBox{Content=L.View("Vérifier les mises à jour au démarrage"),IsChecked=state.AutoCheckUpdates,Margin=new Thickness(3,10,0,10),ToolTip=L.View("Recherche en arrière-plan ; aucune installation sans confirmation.")};
+  startup.Checked+=(s,e)=>{state.AutoCheckUpdates=true;Persist();};startup.Unchecked+=(s,e)=>{state.AutoCheckUpdates=false;Persist();};update.Children.Add(startup);
   Button(update,"Vérifier les mises à jour...","Rechercher sur GitHub ou contrôler un paquet de mise à jour.",()=>Update_Click(this,new RoutedEventArgs()),true);
   Label(update,"Dépôt : "+GitHubUpdates.Repository);
-  Button(update,"Configurer l’accès GitHub","Enregistrer ou remplacer le jeton de lecture dans Windows.",()=>ConfigureGitHubToken(),true);
-  Button(update,"Supprimer le jeton GitHub","Supprimer le jeton enregistré sur ce PC.",()=>ForgetGitHubToken(),true);
+  var configureToken=Button(update,"Configurer l’accès GitHub","Enregistrer ou remplacer le jeton de lecture dans Windows.",()=>ConfigureGitHubToken(),true);
+  var forgetToken=Button(update,"Supprimer le jeton GitHub","Supprimer le jeton enregistré sur ce PC.",()=>ForgetGitHubToken(),true);
+  void ApplyAccess(){var saved=GitHubCredential.Exists();configureToken.Visibility=(repositoryAccess==RepositoryAccess.Restricted||(repositoryAccess==RepositoryAccess.Unknown&&saved))?Visibility.Visible:Visibility.Collapsed;forgetToken.Visibility=saved?Visibility.Visible:Visibility.Collapsed;}
+  ApplyAccess();
+  var updateTab=(TabItem)tabs.Items[tabs.Items.Count-1];
+  using var probeCancellation=new CancellationTokenSource();
+  bool probed=false;
+  tabs.SelectionChanged+=async(s,e)=>{
+   if(!ReferenceEquals(e.Source,tabs)||tabs.SelectedItem!=updateTab||probed)return;probed=true;
+   try{var access=await GitHubUpdates.ProbeAccessAsync(probeCancellation.Token);if(probeCancellation.IsCancellationRequested)return;if(access!=RepositoryAccess.Unknown)repositoryAccess=access;ApplyAccess();}catch(OperationCanceledException){}
+  };
+  w.Closed+=(s,e)=>probeCancellation.Cancel();
   Button(update,"Ouvrir les Releases GitHub","Consulter les versions publiées.",()=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(GitHubUpdates.ReleasesPage){UseShellExecute=true});}catch{LocalizedMessage.Show("Impossible d’ouvrir GitHub.","GitHub");}});
-  var about=Page("À propos","RomSelect 1.9","Gestionnaire de ROMs MAME pour Windows x64.");
+  var help=Page("Aide","Aide","Description des fonctions et commandes de RomSelect.");
+  BuildHelpPage(help);
+  var about=Page("À propos","RomSelect 1.10","Gestionnaire de ROMs MAME pour Windows x64.");
   about.Children.Insert(0,new Image{Source=L.Logo,Width=88,Height=88,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,12)});
   Label(about,"Développeur : NCluber");
   Label(about,"Créé avec l’aide de l’intelligence artificielle ChatGPT (OpenAI).");
   Label(about,"© 2026 NCluber. Utilisation libre et gratuite. Revente et redistribution payante interdites.");
   Label(about,"Projet indépendant, sans affiliation avec MAME ou OpenAI. Les composants tiers conservent leurs licences.");
   Button(about,"https://github.com/NNCluber/RomSelect","Ouvrir le dépôt de code source sur GitHub.",()=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/NNCluber/RomSelect"){UseShellExecute=true});}catch(Exception ex){LocalizedMessage.Show(ex.Message,"RomSelect");}});
+  Label(about,"RomSelect reste gratuit. Les contributions au développement sont facultatives.");
+  Button(about,"Soutenir le développement sur Ko-fi","Ouvrir la page de soutien dans le navigateur.",()=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://ko-fi.com/M6F12DAJCX"){UseShellExecute=true});}catch(Exception ex){LocalizedMessage.Show(ex.Message,"RomSelect");}});
   Label(about,"C# • .NET 8 • WPF • SQLite");
   Label(about,"Référentiel : "+catalog.Version);
   Label(about,"Données de RomSelect : "+Files.DataDir);

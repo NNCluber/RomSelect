@@ -31,6 +31,7 @@ public sealed class AuditResume { public string Source{get;set;}=""; public stri
  public void MarkInterrupted(int done)=>Done=Math.Clamp(Math.Max(Done,done),0,Ids.Count);
 }
 public sealed class State {
+ public bool AutoCheckUpdates {get;set;}=true;
  public AuditResume? PendingSourceAudit{get;set;}
  public string Source {get;set;}=""; public string Destination {get;set;}=""; public string MameFolder {get;set;}=""; public string NeoDestination {get;set;}=""; public bool WizardDone {get;set;} public string AuditMode {get;set;}="all"; public Dictionary<string,AuditTiming> AuditTimings {get;set;}=new(StringComparer.OrdinalIgnoreCase);
  public List<InventoryEntry> Inventory {get;set;}=[]; public bool Initialized {get;set;} public string LastScan {get;set;}=""; public bool Dark {get;set;}

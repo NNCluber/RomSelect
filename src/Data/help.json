@@ -1,0 +1,370 @@
+{
+  "Général": [
+    {
+      "label": "Dossier source",
+      "description": "Dossier des archives originales. Les exports ne modifient jamais les ROMs source."
+    },
+    {
+      "label": "Dossier de destination",
+      "description": "Dossier principal où les archives seront copiées. Neo Geo peut utiliser une destination distincte."
+    },
+    {
+      "label": "Scanner",
+      "description": "Relire les fichiers du dossier source et actualiser le catalogue sans perdre l’historique."
+    },
+    {
+      "label": "Parcourir...",
+      "description": "Choisir un dossier. Le dossier concerné est indiqué dans la section."
+    },
+    {
+      "label": "Importer une liste...",
+      "description": "Importer des noms et sélections depuis un fichier TXT ou XLSX, sans modifier les ROMs."
+    },
+    {
+      "label": "Ouvrir le dossier",
+      "description": "Ouvrir le dossier indiqué dans l’Explorateur Windows."
+    },
+    {
+      "label": "Configuration",
+      "description": "Ouvrir les paramètres généraux, MAME, exports, audits et mises à jour."
+    },
+    {
+      "label": "Appliquer la langue et redémarrer",
+      "description": "Enregistrer la langue et redémarrer RomSelect sans perdre le catalogue."
+    },
+    {
+      "label": "Choisir un autre dossier source",
+      "description": "Choisir les archives originales et proposer un nouveau scan."
+    },
+    {
+      "label": "Relancer l’assistant initial",
+      "description": "Configurer successivement la source, la destination et l’installation de MAME."
+    }
+  ],
+  "Filtres": [
+    {
+      "label": "Recherche",
+      "description": "Rechercher par nom du jeu, fichier ROM, fabricant ou parent."
+    },
+    {
+      "label": "Type",
+      "description": "Filtrer par catégorie de machine, clone, BIOS ou périphérique."
+    },
+    {
+      "label": "Émulation",
+      "description": "Filtrer selon la qualité de l’émulation déclarée par MAME."
+    },
+    {
+      "label": "Système",
+      "description": "Filtrer les jeux Neo Geo, les autres systèmes ou les systèmes inconnus."
+    },
+    {
+      "label": "Année",
+      "description": "Filtrer par année ou fragment d’année."
+    },
+    {
+      "label": "Présence source",
+      "description": "Filtrer selon la présence physique constatée au dernier scan du dossier source."
+    },
+    {
+      "label": "État export",
+      "description": "Filtrer selon l’état du fichier dans le dossier d’export."
+    },
+    {
+      "label": "Audit source",
+      "description": "Filtrer les résultats du contrôle MAME de la source."
+    },
+    {
+      "label": "Sélection uniquement",
+      "description": "Afficher seulement les cases d’export cochées."
+    },
+    {
+      "label": "Masquer BIOS / périph.",
+      "description": "Masquer ces dépendances dans le tableau, sans les exclure de la résolution des dépendances à l’export."
+    },
+    {
+      "label": "Genre",
+      "description": "Filtrer selon le genre du jeu."
+    },
+    {
+      "label": "Sous-genre",
+      "description": "Filtrer selon le sous-genre du jeu."
+    },
+    {
+      "label": "Jeux d’arcade uniquement",
+      "description": "Afficher uniquement les jeux d’arcade identifiés. Masque les jeux d’argent, flippers, systèmes domestiques et catégories inconnues."
+    }
+  ],
+  "Colonnes du tableau": [
+    {
+      "label": "✓",
+      "description": "Cases d’export : cocher les ROMs à copier ; orange si déjà exportées. Pour un audit manuel, surligner les lignes."
+    },
+    {
+      "label": "Nom du jeu / système",
+      "description": "Nom officiel de la machine ou du jeu selon le référentiel MAME."
+    },
+    {
+      "label": "Fichier ROM",
+      "description": "Nom de l’archive ZIP ou 7z dans le dossier source."
+    },
+    {
+      "label": "Genre",
+      "description": "Genre principal du jeu ou type de machine selon le référentiel des catégories."
+    },
+    {
+      "label": "Sous-genre",
+      "description": "Sous-genre du jeu ; non classé si aucune catégorie n’est disponible."
+    },
+    {
+      "label": "État export",
+      "description": "Présence de l’archive dans la destination associée : déjà présente, non exportée, autre format ou remplacement."
+    },
+    {
+      "label": "Audit source",
+      "description": "Résultat du dernier audit MAME compatible avec les fichiers source. Ne garantit pas la jouabilité."
+    },
+    {
+      "label": "Audit destination",
+      "description": "Résultat du dernier audit dans le dossier d’export associé."
+    },
+    {
+      "label": "Année",
+      "description": "Année de sortie ou de fabrication renseignée dans le référentiel."
+    },
+    {
+      "label": "Fabricant",
+      "description": "Fabricant ou éditeur indiqué par MAME."
+    },
+    {
+      "label": "Système",
+      "description": "Famille de machines : Neo Geo, MAME/autre ou inconnue."
+    },
+    {
+      "label": "Type",
+      "description": "Catégorie du référentiel : jeu/machine, clone, BIOS, périphérique ou non identifié."
+    },
+    {
+      "label": "Émulation",
+      "description": "Qualité du pilote MAME : bonne, imparfaite, préliminaire ou inconnue. Cela ne confirme pas l’intégrité de l’archive."
+    },
+    {
+      "label": "Présence source",
+      "description": "Présent : trouvé au scan ; absent : archive non retrouvée ; historique/importé : présence non confirmée."
+    },
+    {
+      "label": "Taille",
+      "description": "Taille compressée de l’archive source."
+    }
+  ],
+  "Sélection": [
+    {
+      "label": "Cocher les lignes filtrées",
+      "description": "Cocher toutes les lignes visibles qui ne sont pas déjà exportées."
+    },
+    {
+      "label": "Décocher les lignes filtrées",
+      "description": "Retirer les cases visibles de la sélection d’export."
+    },
+    {
+      "label": "Effacer lignes d’audit",
+      "description": "Désélectionner les lignes surlignées. Les cases d’export et les anciens résultats ne sont pas modifiés."
+    },
+    {
+      "label": "Sélectionner pour remplacement",
+      "description": "Cette ROM est déjà présente. La copie et ses dépendances seront proposées au remplacement après pré-audit et confirmation."
+    }
+  ],
+  "Exportation": [
+    {
+      "label": "Préparer l'export...",
+      "description": "Résoudre les parents, BIOS et périphériques des cases cochées, puis prévisualiser la copie."
+    },
+    {
+      "label": "Ouvrir le dossier de destination",
+      "description": "Afficher les ROMs exportées dans l’Explorateur Windows."
+    },
+    {
+      "label": "Historique des exports",
+      "description": "Consulter les journaux des opérations précédentes."
+    },
+    {
+      "label": "Dossier Neo Geo...",
+      "description": "Choisir une destination séparée pour Neo Geo et ses dépendances."
+    },
+    {
+      "label": "Actualiser les états",
+      "description": "Relire la présence des exports et vérifier si les anciens résultats d’audit sont encore compatibles."
+    },
+    {
+      "label": "Pré-auditer avant l’export",
+      "description": "Contrôler automatiquement les jeux cochés avant la prévisualisation, avec réutilisation des résultats compatibles."
+    },
+    {
+      "label": "Lancer la copie",
+      "description": "Copier les fichiers de la prévisualisation après confirmations éventuelles."
+    },
+    {
+      "label": "Exclure les ROMs non validées",
+      "description": "Retirer de cet export les jeux non validés et recalculer les dépendances. Ne supprime aucun fichier."
+    },
+    {
+      "label": "Conserver toute la sélection",
+      "description": "Poursuivre la préparation même pour les jeux non validés."
+    },
+    {
+      "label": "Choisir le dossier d’export...",
+      "description": "Choisir l’emplacement principal, créé au moment de la copie."
+    },
+    {
+      "label": "Exemple",
+      "description": "Exemple : cocher un jeu, préparer l’export, vérifier les dépendances puis lancer la copie."
+    },
+    {
+      "label": "Prévisualisation • export RomSelect",
+      "description": "Les dépendances absentes peuvent être intégrées à l’archive. Un audit source ne garantit pas la destination. Les fichiers existants sont conservés sauf remplacement explicitement confirmé."
+    }
+  ],
+  "Audits": [
+    {
+      "label": "Pré-auditer les lignes (source)...",
+      "description": "Vérifier les lignes surlignées dans le dossier source, indépendamment des cases d’export."
+    },
+    {
+      "label": "Reprendre l’audit...",
+      "description": "Reprendre le dernier pré-audit manuel interrompu ; vérifier à nouveau les fichiers modifiés et réutiliser les résultats encore compatibles."
+    },
+    {
+      "label": "Vérifier les lignes avec MAME...",
+      "description": "Vérifier réellement les lignes surlignées dans la source ou la destination choisie."
+    },
+    {
+      "label": "Signification des statuts",
+      "description": "Afficher les explications des niveaux de qualité MAME."
+    },
+    {
+      "label": "Interrompre l’audit",
+      "description": "Interrompre le traitement en cours. Les résultats déjà terminés restent enregistrés."
+    },
+    {
+      "label": "Vérifier ces lignes",
+      "description": "Lancer MAME pour les jeux et le dossier indiqués."
+    },
+    {
+      "label": "Pré-auditer ces lignes",
+      "description": "Lancer une vérification réelle de toutes les lignes surlignées."
+    },
+    {
+      "label": "Auditer les non vérifiées ou modifiées",
+      "description": "Réutiliser uniquement les résultats compatibles ; auditer les autres jeux."
+    },
+    {
+      "label": "Vérifier la destination",
+      "description": "Contrôler les ROMs dans leur dossier d’export associé."
+    },
+    {
+      "label": "Vérifier la source",
+      "description": "Contrôler les ROMs originales dans le dossier source."
+    },
+    {
+      "label": "Exemple",
+      "description": "Exemple : surligner des jeux avec Ctrl + clic, puis pré-auditer les lignes source."
+    },
+    {
+      "label": "Signification des statuts",
+      "description": "Bonne : émulation fonctionnelle selon MAME.\n\nImparfaite : certaines fonctionnalités (son, vidéo, protection…) ne sont pas totalement émulées. Souvent jouable.\n\nPréliminaire : lacunes importantes ou pilote incomplet ; peut démarrer mais être partiellement jouable ou ne pas fonctionner.\n\nInconnue : aucune information de référence.\n\nCes statuts ne garantissent ni l’intégrité des archives ni les performances. MAME -verifyroms contrôle les archives, pas la jouabilité.\n\nMeilleur disponible : MAME accepte le meilleur jeu de données connu malgré des éléments non parfaits (dump douteux ou non disponible). Ce résultat est différent d’une ROM invalide.\n\nValide : audit réussi. Invalide : données manquantes ou incorrectes. Indéterminé : résultat non concluant."
+    }
+  ],
+  "MAME": [
+    {
+      "label": "Choisir le dossier MAME...",
+      "description": "Sélectionner le dossier contenant l’exécutable MAME local."
+    },
+    {
+      "label": "Actualiser le référentiel avec le MAME local",
+      "description": "Générer les métadonnées et dépendances à partir de l’exécutable choisi."
+    },
+    {
+      "label": "Importer un XML MAME existant...",
+      "description": "Importer les métadonnées d’un fichier XML MAME déjà disponible."
+    },
+    {
+      "label": "Rechercher la dernière version officielle...",
+      "description": "Chercher les publications du dépôt officiel MAME ; demander confirmation avant téléchargement."
+    },
+    {
+      "label": "Gérer MAME et le référentiel...",
+      "description": "Choisir le dossier MAME, mettre à jour le référentiel, importer un XML ou télécharger MAME officiel."
+    },
+    {
+      "label": "Actualiser les genres...",
+      "description": "Télécharger, importer ou restaurer le référentiel des genres et sous-genres."
+    },
+    {
+      "label": "Site des catégories (progetto-SNAPS)",
+      "description": "Consulter la source des catégories."
+    }
+  ],
+  "Mises à jour": [
+    {
+      "label": "Vérifier les mises à jour...",
+      "description": "Rechercher sur GitHub ou contrôler un paquet de mise à jour."
+    },
+    {
+      "label": "Installer et redémarrer",
+      "description": "Remplacer le programme par le paquet contrôlé, sauvegarder l’ancien binaire et redémarrer."
+    },
+    {
+      "label": "Installer",
+      "description": "Installer le programme dans le dossier choisi, sans toucher aux ROMs."
+    },
+    {
+      "label": "Configurer l’accès GitHub",
+      "description": "Enregistrer ou remplacer le jeton de lecture dans Windows."
+    },
+    {
+      "label": "Supprimer le jeton GitHub",
+      "description": "Supprimer le jeton enregistré sur ce PC."
+    },
+    {
+      "label": "Ouvrir les Releases GitHub",
+      "description": "Consulter les versions publiées."
+    },
+    {
+      "label": "Vérifier les mises à jour au démarrage",
+      "description": "Recherche en arrière-plan ; aucune installation sans confirmation."
+    }
+  ],
+  "Dépannage": [
+    {
+      "label": "Annuler",
+      "description": "Abandonner cette action ou interrompre le traitement en cours, sans supprimer les fichiers source."
+    },
+    {
+      "label": "Fermer",
+      "description": "Fermer cette fenêtre et revenir au programme."
+    },
+    {
+      "label": "Ouvrir le journal",
+      "description": "Afficher le détail complet de l’opération dans le journal texte."
+    },
+    {
+      "label": "Ouvrir le dossier des journaux",
+      "description": "Ouvrir le dossier contenant les journaux de RomSelect."
+    },
+    {
+      "label": "Dossier source indisponible",
+      "description": "Le catalogue et les sélections sont conservés."
+    }
+  ],
+  "À propos": [
+    {
+      "label": "Soutenir le développement sur Ko-fi",
+      "description": "Ouvrir la page de soutien dans le navigateur."
+    },
+    {
+      "label": "RomSelect",
+      "description": "RomSelect reste gratuit. Les contributions au développement sont facultatives."
+    }
+  ]
+}

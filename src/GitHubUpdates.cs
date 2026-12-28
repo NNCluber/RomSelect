@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 namespace RomSelect;
 public sealed record GitHubRelease(string Tag,Version Version,string Notes,long AssetId,string AssetName,long Size,string Digest);
 public sealed class GitHubAccessException(string message):IOException(message) { }
+public enum RepositoryAccess { Unknown, Public, Restricted }
 public static class GitHubUpdates {
  public const string Repository="NNCluber/RomSelect";
  public const string ReleasesPage="https://github.com/"+Repository+"/releases";
@@ -20,7 +21,7 @@ public static class GitHubUpdates {
  static HttpClient Client()=>new(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){Timeout=Timeout.InfiniteTimeSpan};
  static HttpRequestMessage Request(Uri uri,string accept,string? token){
   var r=new HttpRequestMessage(HttpMethod.Get,uri);
-  r.Headers.UserAgent.ParseAdd("RomSelect/1.9");r.Headers.Accept.ParseAdd(accept);
+  r.Headers.UserAgent.ParseAdd("RomSelect/1.10");r.Headers.Accept.ParseAdd(accept);
   if(uri.Host.Equals("api.github.com",StringComparison.OrdinalIgnoreCase)){
    r.Headers.Add("X-GitHub-Api-Version","2022-11-28");
    if(token!=null){if(!ValidToken(token))throw new IOException("Jeton GitHub invalide.");r.Headers.Authorization=new AuthenticationHeaderValue("Bearer",token);}
@@ -51,8 +52,20 @@ public static class GitHubUpdates {
   if(asset.GetProperty("state").GetString()!="uploaded"||id<=0||size<=0||size>MaxZip||!Regex.IsMatch(digest,@"^sha256:[0-9a-fA-F]{64}$",RegexOptions.CultureInvariant))
    throw new IOException("Empreinte ou taille du paquet GitHub invalide.");
   var notes=root.TryGetProperty("body",out var body)&&body.ValueKind==JsonValueKind.String?body.GetString()??"":"";
-  if(notes.Length>6000)notes=notes[..6000]+"…";
+  if(notes.Length>100000)notes=notes[..100000]+"…";
   return new(tag,version,notes,id,name,size,digest[7..]);
+ }
+ public static async Task<RepositoryAccess> ProbeAccessAsync(CancellationToken ct){
+  using var http=Client();return await ProbeAccessAsync(http,ct);
+ }
+ internal static async Task<RepositoryAccess> ProbeAccessAsync(HttpClient http,CancellationToken ct){
+  using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(TimeSpan.FromSeconds(8));
+  try{
+   using var req=Request(new Uri(Api),"application/vnd.github+json",null);
+   using var resp=await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,timeout.Token);
+   return resp.StatusCode switch {HttpStatusCode.OK=>RepositoryAccess.Public,HttpStatusCode.NotFound=>RepositoryAccess.Restricted,HttpStatusCode.Unauthorized=>RepositoryAccess.Restricted,_=>RepositoryAccess.Unknown};
+  }catch(OperationCanceledException)when(!ct.IsCancellationRequested){return RepositoryAccess.Unknown;}
+  catch(HttpRequestException){return RepositoryAccess.Unknown;}
  }
  public static async Task<(GitHubRelease Release,string? Token)> LatestPreferredAsync(Func<string?> readCredential,CancellationToken ct){
   using var http=Client();return await LatestPreferredAsync(http,readCredential,ct);

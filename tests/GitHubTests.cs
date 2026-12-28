@@ -58,6 +58,12 @@ internal static class GitHubTests {
    await Reject(()=>GitHubUpdates.LatestPreferredAsync(http,()=>{reads++;return token;},CancellationToken.None),"invalid metadata is not an authentication prompt");
    Assert(reads==1,"malformed release never accesses credentials");
   }
+  using(var http=new HttpClient(new Handler(r=>{
+   Assert(r.RequestUri!.AbsoluteUri=="https://api.github.com/repos/NNCluber/RomSelect"&&r.Headers.Authorization==null,"repository visibility probed anonymously");
+   return Reply(HttpStatusCode.OK);
+  })))Assert(await GitHubUpdates.ProbeAccessAsync(http,CancellationToken.None)==RepositoryAccess.Public,"public repository hides token setup");
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.NotFound))))Assert(await GitHubUpdates.ProbeAccessAsync(http,CancellationToken.None)==RepositoryAccess.Restricted,"inaccessible repository permits token setup");
+  using(var http=new HttpClient(new Handler(r=>Reply(HttpStatusCode.Forbidden))))Assert(await GitHubUpdates.ProbeAccessAsync(http,CancellationToken.None)==RepositoryAccess.Unknown,"rate limit does not incorrectly classify repository as private");
   var file=Path.Combine(path,"testgithub.zip");int requests=0;
   using(var http=new HttpClient(new Handler(r=>{
    requests++;

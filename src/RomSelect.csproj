@@ -12,13 +12,14 @@
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
   <AssemblyName>RomSelect</AssemblyName>
-  <Version>1.9.0</Version>
+  <Version>1.10.0</Version>
   <Authors>NCluber</Authors><Company>NCluber</Company><Product>RomSelect</Product><Copyright>Copyright © 2026 NCluber</Copyright>
   <ApplicationIcon>Assets/romselect.ico</ApplicationIcon>
  </PropertyGroup>
  <ItemGroup>
   <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.25" />
   <Resource Include="Assets/romselect.ico" /><Resource Include="Assets/romselect.png" />
+  <EmbeddedResource Include="Data/help.json" LogicalName="RomSelect.help.json" />
   <EmbeddedResource Include="Data/localization.json" LogicalName="RomSelect.localization.json" />
   <EmbeddedResource Include="Data/genres.tsv.gz" LogicalName="RomSelect.genres.tsv.gz" />
   <EmbeddedResource Include="Data/catalog.json.gz" LogicalName="RomSelect.catalog.json.gz" />

@@ -1,5 +1,5 @@
 <Window x:Class="RomSelect.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:RomSelect"
- Icon="Assets/romselect.ico" Foreground="{DynamicResource Ink}" Title="{loc:T Um9tU2VsZWN0IDEuOSDigKIgR2VzdGlvbm5haXJlIGRlIFJPTXMgTUFNRQ}" Width="1450" Height="850" MinWidth="1050" MinHeight="680" Background="{DynamicResource Background}" FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen">
+ Icon="Assets/romselect.ico" Foreground="{DynamicResource Ink}" Title="{loc:T Um9tU2VsZWN0IDEuMTAg4oCiIEdlc3Rpb25uYWlyZSBkZSBST01zIE1BTUU}" Width="1450" Height="850" MinWidth="1050" MinHeight="680" Background="{DynamicResource Background}" FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen">
  <Grid Margin="22">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel Grid.Row="0" Margin="0,0,0,18" LastChildFill="True">
@@ -7,7 +7,7 @@
     <Border Background="{DynamicResource AccentSoft}" CornerRadius="16" Padding="12,6" Margin="0,3,8,3"><TextBlock x:Name="CatalogBadge" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}"/></Border>
     <Button Click="Configuration_Click" ToolTip="{loc:T VGjDqG1lLCBNQU1FLCBleHBvcnRhdGlvbiwgYXVkaXRzIGV0IG1pc2VzIMOgIGpvdXIu}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="{loc:T Q29uZmlndXJhdGlvbg}" VerticalAlignment="Center"/></StackPanel></Button>
    </StackPanel>
-   <StackPanel Orientation="Horizontal"><Image Source="Assets/romselect.png" Width="64" Height="64" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/><StackPanel VerticalAlignment="Center"><TextBlock Text="RomSelect 1.9" FontSize="31" FontWeight="Bold"/><TextBlock Text="{loc:T Q2F0YWxvZ3VlIGV0IHByw6lwYXJhdGlvbiBkZSBjb2xsZWN0aW9ucyBNQU1F}" FontSize="14" Foreground="{DynamicResource Muted}"/></StackPanel></StackPanel>
+   <StackPanel Orientation="Horizontal"><Image Source="Assets/romselect.png" Width="64" Height="64" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/><StackPanel VerticalAlignment="Center"><TextBlock Text="RomSelect 1.10" FontSize="31" FontWeight="Bold"/><TextBlock Text="{loc:T Q2F0YWxvZ3VlIGV0IHByw6lwYXJhdGlvbiBkZSBjb2xsZWN0aW9ucyBNQU1F}" FontSize="14" Foreground="{DynamicResource Muted}"/></StackPanel></StackPanel>
   </DockPanel>
   <Grid Grid.Row="1" Margin="0,0,0,14">
    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

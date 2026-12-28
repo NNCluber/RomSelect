@@ -24,7 +24,33 @@ public partial class MainWindow {
   if(Choice("Accès GitHub","Supprimer uniquement le jeton enregistré sur ce PC ? Le jeton reste révocable sur GitHub.",["Supprimer le jeton","Annuler"])!=0)return;
   try{GitHubCredential.Forget();LocalizedMessage.Show("Jeton GitHub supprimé de Windows.","GitHub");}catch(Exception ex){LocalizedMessage.Show(ex.Message,"GitHub");}
  }
+ readonly CancellationTokenSource startupUpdateCancellation=new();
+ bool startupCheckStarted,githubFlowBusy;
+ Version? lastOfferedRelease;
+ RepositoryAccess repositoryAccess=RepositoryAccess.Unknown;
+ async Task StartupUpdateCheckAsync(){
+  if(startupCheckStarted||!state.AutoCheckUpdates)return;
+  startupCheckStarted=true;
+  var ct=startupUpdateCancellation.Token;
+  try{
+   await Task.Delay(1500,ct);
+   if(!state.AutoCheckUpdates)return;
+   var result=await GitHubUpdates.LatestPreferredAsync(GitHubCredential.Read,ct);
+   repositoryAccess=result.Token==null?RepositoryAccess.Public:RepositoryAccess.Restricted;
+   if(result.Release.Version<=Version.Parse(Updater.CurrentVersion))return;
+   // Never interrupt a wizard, manual check, audit, export or another modal window.
+   while(IsLoaded&&state.AutoCheckUpdates&&(cts!=null||githubFlowBusy||!IsActive))await Task.Delay(500,ct);
+   if(!IsLoaded||!state.AutoCheckUpdates||ct.IsCancellationRequested||lastOfferedRelease==result.Release.Version)return;
+   githubFlowBusy=true;
+   try{await OfferGitHubUpdate(result.Release,result.Token);}finally{githubFlowBusy=false;}
+  }catch(Exception){/* Startup discovery is best-effort and never blocks normal use. */}
+ }
  async Task CheckGitHubUpdate(){
+  if(githubFlowBusy)return;
+  githubFlowBusy=true;
+  try{await CheckGitHubUpdateCore();}finally{githubFlowBusy=false;}
+ }
+ async Task CheckGitHubUpdateCore(){
   string? credential=null;
   GitHubRelease? release=null;
   GitHubAccessException? denied=null;
@@ -41,13 +67,17 @@ public partial class MainWindow {
    });
   }
   if(release==null)return;
+  repositoryAccess=credential==null?RepositoryAccess.Public:RepositoryAccess.Restricted;
   var rel=release;
   if(rel.Version<=Version.Parse(Updater.CurrentVersion)){
    Footer.SetResourceReference(TextBlock.ForegroundProperty,"GoodText");Footer.Text=L.Display("✓ RomSelect est à jour.");
    LocalizedMessage.Show(L.Display("RomSelect est à jour.")+"\n"+L.Display("Version installée : ")+Updater.CurrentVersion+"\n"+L.Display("Dernière version GitHub : ")+rel.Version,"GitHub");return;
   }
-  var text=L.Display("Version installée : ")+Updater.CurrentVersion+"\n"+L.Display("Dernière version GitHub : ")+rel.Version+"\n"+L.Display("Taille : ")+Files.Size(rel.Size)+"\n\n"+L.Display("Nouveautés :")+"\n"+rel.Notes;
-  if(Choice("Nouvelle version RomSelect disponible",text,["Télécharger la mise à jour","Annuler"])!=0)return;
+  await OfferGitHubUpdate(rel,credential);
+ }
+ async Task OfferGitHubUpdate(GitHubRelease rel,string? credential){
+  lastOfferedRelease=rel.Version;
+  if(!ShowGitHubRelease(rel))return;
   (string Stage,UpdateManifest Manifest)? package=null;
   await Busy("Téléchargement de la mise à jour GitHub...",async ct=>{
    var progress=new Progress<(long Done,long Total)>(p=>{if(ct.IsCancellationRequested)return;Progress.IsIndeterminate=false;Progress.Value=p.Done*100.0/p.Total;Footer.Text=L.Display("Téléchargement : ")+Files.Size(p.Done)+" / "+Files.Size(p.Total);});
