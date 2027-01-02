@@ -6,7 +6,7 @@ namespace RomSelect;
 public partial class MainWindow {
  void Configuration_Click(object sender,RoutedEventArgs e){
   if(cts!=null)return;
-  var w=Dialog("Configuration • RomSelect 1.10",840,650);w.ResizeMode=ResizeMode.CanResize;w.MinWidth=680;w.MinHeight=480;
+  var w=Dialog("Configuration • RomSelect 1.11",840,650);w.ResizeMode=ResizeMode.CanResize;w.MinWidth=680;w.MinHeight=480;
   var layout=new DockPanel{Margin=new Thickness(18)};
   var close=new Button{Content=L.View("Fermer"),IsCancel=true,HorizontalAlignment=HorizontalAlignment.Right,MinWidth=120};DockPanel.SetDock(close,Dock.Bottom);layout.Children.Add(close);
   var tabs=new TabControl{TabStripPlacement=Dock.Left,Margin=new Thickness(0,0,0,12),BorderThickness=new Thickness(1)};
@@ -46,9 +46,9 @@ public partial class MainWindow {
   var mame=Page("MAME","MAME et référentiel","Configurer l’exécutable local et le catalogue de métadonnées. Aucun téléchargement n’est lancé sans confirmation.");
   Label(mame,"Dossier MAME local");Field(mame,state.MameFolder,"Emplacement de mame.exe.");
   var found=MameTools.Find(state.MameFolder);Label(mame,found??"Aucun exécutable MAME détecté.");
-  var versionLabel=new TextBlock{Text=L.Display("Référentiel : "+catalog.Version+" • "+(found==null?"MAME absent":"Détection de version…")),TextWrapping=TextWrapping.Wrap,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,8,0,12)};
+  var versionLabel=new TextBlock{Text=L.Display("Référentiel : ")+catalog.Version+" • "+L.Display(found==null?"MAME absent":"Détection de version…"),TextWrapping=TextWrapping.Wrap,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,8,0,12)};
   mame.Children.Add(versionLabel);
-  w.Loaded+=async(s,e)=>{if(found==null)return;try{var version=await MameVersion(found,CancellationToken.None);versionLabel.Text=L.Display("MAME : "+version+" • Référentiel : "+catalog.Version+(version==catalog.Version?"  ✓ Correspondance":"  ⚠ Versions différentes"));versionLabel.SetResourceReference(TextBlock.ForegroundProperty,version==catalog.Version?"GoodText":"WarnText");}catch{versionLabel.Text=L.Display("Version MAME non détectée • Référentiel "+catalog.Version);}};
+  w.Loaded+=async(s,e)=>{if(found==null)return;try{var version=await MameVersion(found,CancellationToken.None);versionLabel.Text=L.Display("MAME : ")+L.Display(version)+L.Display(" • Référentiel : ")+catalog.Version+L.Display(version==catalog.Version?"  ✓ Correspondance":"  ⚠ Versions différentes");versionLabel.SetResourceReference(TextBlock.ForegroundProperty,version==catalog.Version?"GoodText":"WarnText");}catch{versionLabel.Text=L.Display("Version MAME non détectée • Référentiel "+catalog.Version);}};
   Button(mame,"Gérer MAME et le référentiel...","Choisir le dossier MAME, mettre à jour le référentiel, importer un XML ou télécharger MAME officiel.",()=>Mame_Click(this,new RoutedEventArgs()),true);
 
   Label(mame,"Référentiel des genres");
@@ -94,7 +94,7 @@ public partial class MainWindow {
   Button(update,"Ouvrir les Releases GitHub","Consulter les versions publiées.",()=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(GitHubUpdates.ReleasesPage){UseShellExecute=true});}catch{LocalizedMessage.Show("Impossible d’ouvrir GitHub.","GitHub");}});
   var help=Page("Aide","Aide","Description des fonctions et commandes de RomSelect.");
   BuildHelpPage(help);
-  var about=Page("À propos","RomSelect 1.10","Gestionnaire de ROMs MAME pour Windows x64.");
+  var about=Page("À propos","RomSelect 1.11","Gestionnaire de ROMs MAME pour Windows x64.");
   about.Children.Insert(0,new Image{Source=L.Logo,Width=88,Height=88,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,12)});
   Label(about,"Développeur : NCluber");
   Label(about,"Créé avec l’aide de l’intelligence artificielle ChatGPT (OpenAI).");
@@ -111,6 +111,7 @@ public partial class MainWindow {
  TextBlock ChoiceText(string message){
   var t=new TextBlock{TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,14)};
   var lines=message.Split('\n');
+  if(!lines.Any(line=>line.StartsWith("Valides : ")||new[]{"Valide","Invalide","Absente","Meilleur disponible","Indéterminé"}.Any(status=>line.EndsWith(": "+status,StringComparison.Ordinal)))){t.Text=L.Display(message);return t;}
   for(int i=0;i<lines.Length;i++){
    if(i>0)t.Inlines.Add(new System.Windows.Documents.LineBreak());
    var line=lines[i];
@@ -127,7 +128,7 @@ public partial class MainWindow {
   return t;
  }
  void AuditReport(AuditBatch batch,string title){
-  var w=Dialog(batch.Completed?title+" terminé":title+" interrompu",730,690);w.ResizeMode=ResizeMode.CanResize;w.MinHeight=420;w.MinWidth=570;
+  var w=Dialog(L.Format(batch.Completed?"ZXPH0HPXZ terminé":"ZXPH0HPXZ interrompu",L.Display(title)),730,690);w.ResizeMode=ResizeMode.CanResize;w.MinHeight=420;w.MinWidth=570;
   var panel=new DockPanel{Margin=new Thickness(20)};
   var foot=new StackPanel();DockPanel.SetDock(foot,Dock.Bottom);panel.Children.Add(foot);
   foot.Children.Add(new TextBlock{Text=L.Display("Journal : "+batch.Log),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,12,0,8)});

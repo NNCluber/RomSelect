@@ -1,4 +1,4 @@
-# RomSelect 1.10
+# RomSelect 1.11
 
 [Read the project documentation and choose a language](../README.md).
 

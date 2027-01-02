@@ -80,7 +80,7 @@ public partial class MainWindow {
   if(!ShowGitHubRelease(rel))return;
   (string Stage,UpdateManifest Manifest)? package=null;
   await Busy("Téléchargement de la mise à jour GitHub...",async ct=>{
-   var progress=new Progress<(long Done,long Total)>(p=>{if(ct.IsCancellationRequested)return;Progress.IsIndeterminate=false;Progress.Value=p.Done*100.0/p.Total;Footer.Text=L.Display("Téléchargement : ")+Files.Size(p.Done)+" / "+Files.Size(p.Total);});
+   var progress=new Progress<(long Done,long Total)>(p=>{if(ct.IsCancellationRequested)return;Progress.IsIndeterminate=false;Progress.Value=p.Done*100.0/p.Total;Footer.Text=L.Display("Téléchargement : ")+L.Size(Files.Size(p.Done))+" / "+L.Size(Files.Size(p.Total));});
    package=await Updater.PrepareGitHub(rel,credential,progress,ct);
   });
   if(package!=null)InstallPreparedUpdate(package.Value);

@@ -6,13 +6,11 @@ Free MAME ROM collection manager for Windows 10/11 x64. Identify archives, filte
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-72a4f2?logo=kofi)](https://ko-fi.com/M6F12DAJCX)
 
-## RomSelect 1.10
+## RomSelect 1.11
 
-- Searchable offline help in all 13 languages, including explanations of commands, columns, filters, audits and exports.
-- Automatic GitHub update check at startup, enabled by default and configurable; no download or installation without confirmation.
-- GitHub token controls are hidden for a public repository, except removal of a saved token.
-- Readable Markdown release notes, fixed version and size information, localized notes with English fallback.
-- Voluntary support via Ko-fi; English GitHub release notes and multilingual documentation.
+- Fixed the automatic pre-audit enabled/disabled label in every supported language.
+- Reviewed dynamic audit, progress and confirmation messages, download sizes and file-dialog labels.
+- Completed missing translation keys across all 13 languages; added localization regression tests.
 
 ## Install / Updates
 

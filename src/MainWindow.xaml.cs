@@ -101,7 +101,7 @@ public partial class MainWindow : Window {
  void Filter_Changed(object sender,RoutedEventArgs e){if(!ready)return;RomsGrid.UnselectAll();view?.Refresh();Counts();}
  void SelectVisible_Click(object sender,RoutedEventArgs e)=>SetVisible(true);
  void UnselectVisible_Click(object sender,RoutedEventArgs e)=>SetVisible(false);
- void SetVisible(bool value){if(cts!=null||view==null)return;var list=view.Cast<RomRow>().ToArray();if(list.Length>2000&&LocalizedMessage.Show((value?"Cocher ":"Décocher ")+list.Length.ToString("N0")+" lignes filtrées ?","RomSelect",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+ void SetVisible(bool value){if(cts!=null||view==null)return;var list=view.Cast<RomRow>().ToArray();if(list.Length>2000&&LocalizedMessage.Show(L.Format(value?"Cocher ZXPH0HPXZ lignes filtrées ?":"Décocher ZXPH0HPXZ lignes filtrées ?",list.Length.ToString("N0")),"RomSelect",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
   bulk=true;try{foreach(var r in list){if(value&&r.AlreadyExported)continue;if(!value)r.Entry.ForceReplace=false;r.Selected=value;}}finally{bulk=false;}RefreshRows();ScheduleSave();
  }
  void Paths(){Footer.SetResourceReference(TextBlock.ForegroundProperty,"Muted");SourceBox.Text=state.Source;DestinationBox.Text=state.Destination;bool available=Directory.Exists(state.Source);SourceStatus.Text=L.Display(available?"Disponible":"Hors ligne");SourceStatus.Foreground=Brush(available?(state.Dark?"#79DCA4":"#16774B"):(state.Dark?"#F4C77F":"#98631D"));Footer.Text=L.Display(available?(state.LastScan==""?"Catalogue historique • scanner pour confirmer les fichiers.":"Dernier scan : "+state.LastScan):"Source indisponible : catalogue et sélections conservés. Les copies sont désactivées.");}
@@ -149,12 +149,12 @@ public partial class MainWindow : Window {
   DetailStatus.Text=L.Display(r==null?"Émulation":r.Status);
   DetailMeta.Text=L.Display(r==null?"":$"Année : {r.Year}\nFabricant : {r.Manufacturer}\nType : {r.Kind}\nSystème : {r.Platform}\nParent : {(r.Parent==""?"—":r.Parent)}\nRéférentiel : {r.Version}\nPrésence source : {r.Presence}\nÉtat export : {r.ExportState}\nAudit source : {r.AuditSource}\nAudit destination : {r.AuditDestination}");
   if(r!=null)DetailMeta.Text+="\n"+L.Display("Genre")+" : "+L.Display(r.Genre)+"\n"+L.Display("Sous-genre")+" : "+L.Display(r.Subgenre)+"\n"+L.Display("Arcade")+" : "+L.Display(r.IsArcade?"Oui":"Non ou non classé");
-  var m=r?.Meta;DetailDeps.Text=L.Display(m==null?"—":(m.Deps.Length==0?"Aucune dépendance externe déclarée.":string.Join("\n",m.Deps.Select(x=>x+"  ·  "+(index.GetValueOrDefault(x)?.Kind??"Dépendance"))))+(m.Disks.Length>0?"\nCHD : "+string.Join(", ",m.Disks.Select(x=>x.Split('|')[0])):""));
+  var m=r?.Meta;DetailDeps.Text=L.Display(m==null?"—":(m.Deps.Length==0?"Aucune dépendance externe déclarée.":string.Join("\n",m.Deps.Select(x=>x+"  ·  "+L.Display(index.GetValueOrDefault(x)?.Kind??"Dépendance"))))+(m.Disks.Length>0?"\nCHD : "+string.Join(", ",m.Disks.Select(x=>x.Split('|')[0])):""));
   DetailNotes.Text=L.Display(m==null?"Aucune métadonnée officielle pour ce nom.":$"{(m.Emulation==""?"": "Pilote : "+m.Emulation+"\n")}{(m.Notes==""?"Aucune limite spécifique déclarée.":m.Notes)}{(m.Version!=catalog.Version?"\nRéférence historique : vérifier le ROMset actuel.":"")}"); 
  }
  void HelpStatus_Click(object sender,RoutedEventArgs e)=>LocalizedMessage.Show("Bonne : émulation fonctionnelle selon MAME.\n\nImparfaite : certaines fonctionnalités (son, vidéo, protection…) ne sont pas totalement émulées. Souvent jouable.\n\nPréliminaire : lacunes importantes ou pilote incomplet ; peut démarrer mais être partiellement jouable ou ne pas fonctionner.\n\nInconnue : aucune information de référence.\n\nCes statuts ne garantissent ni l’intégrité des archives ni les performances. MAME -verifyroms contrôle les archives, pas la jouabilité.\n\nMeilleur disponible : MAME accepte le meilleur jeu de données connu malgré des éléments non parfaits (dump douteux ou non disponible). Ce résultat est différent d’une ROM invalide.\n\nValide : audit réussi. Invalide : données manquantes ou incorrectes. Indéterminé : résultat non concluant.","Statuts MAME",MessageBoxButton.OK,MessageBoxImage.Information);
  async Task Busy(string label,Func<CancellationToken,Task> action){
-  if(cts!=null)return;cts=new();CancelButton.IsEnabled=true;Progress.Value=0;Progress.IsIndeterminate=true;Footer.SetResourceReference(TextBlock.ForegroundProperty,"Ink");Footer.Text=L.Display("En cours • "+label);
+  if(cts!=null)return;cts=new();CancelButton.IsEnabled=true;Progress.Value=0;Progress.IsIndeterminate=true;Footer.SetResourceReference(TextBlock.ForegroundProperty,"Ink");Footer.Text=L.Format("En cours • ZXPH0HPXZ",L.Display(label));
   try{await action(cts.Token);}
   catch(OperationCanceledException){Footer.Text=L.Display("Opération annulée.");}
   catch(Exception ex){Footer.Foreground=Brush(state.Dark?"#FFAAAA":"#B42318");Footer.Text=L.Display("Erreur : "+ex.Message);LocalizedMessage.Show(ex.Message,"RomSelect",MessageBoxButton.OK,MessageBoxImage.Error);}
@@ -262,7 +262,7 @@ public partial class MainWindow : Window {
  }
  List<(string Id,string Title,string File)> HighlightedRows()=>RomsGrid.SelectedItems.OfType<RomRow>().Select(r=>(Id:Files.Id(r.File),Title:r.Title,File:r.File)).Where(r=>Files.ValidId(r.Id)).ToList();
  const string SelectionWarning="Attention : les cases à cocher pour l’export sont ignorées. Utilise la sélection des lignes du tableau (Ctrl + clic pour une multisélection).";
- void UpdateAuditOptions(){ ExportAuditStatus.Text=L.Display("Pré-audit automatique : "+(state.AuditMode=="none"?"désactivé":"activé"));ResumeAuditButton.IsEnabled=state.PendingSourceAudit is { Ids.Count: >0 }; }
+ void UpdateAuditOptions(){ ExportAuditStatus.Text=L.Display(state.AuditMode=="none"?"Pré-audit automatique : désactivé":"Pré-audit automatique : activé");ResumeAuditButton.IsEnabled=state.PendingSourceAudit is { Ids.Count: >0 }; }
  AuditTiming TimingFor(string exe,string version){
   var key=exe.ToUpperInvariant()+"|"+version;state.AuditTimings??=new();if(!state.AuditTimings.TryGetValue(key,out var timing)){timing=new AuditTiming();state.AuditTimings[key]=timing;}return timing;
  }
@@ -385,11 +385,11 @@ public partial class MainWindow : Window {
   var run=new AuditRun(targets.Count,TimingFor(exe,version));var checks=new List<AuditResult>();var log=Path.Combine(Files.LogDir,prefix+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".log");
   Directory.CreateDirectory(Files.LogDir);bool completed=false;AuditProgressPanel.Visibility=Visibility.Visible;AuditCancelButton.IsEnabled=true;
   void Render(){
-   AuditProgressTitle.Text=L.Display($"{title} • {run.Done:N0}/{run.Total:N0}");
+   AuditProgressTitle.Text=L.Display(title)+$" • {run.Done:N0}/{run.Total:N0}";
    AuditProgressBar.Value=run.Total==0?0:run.Done*100.0/run.Total;
    AuditProgressCounters.Text=L.Display($"Valides : {run.Valid:N0}  |  Avertissements : {run.Warning:N0}  |  Invalides : {run.Invalid:N0}  |  Absentes : {run.Missing:N0}  |  Indéterminées : {run.Unknown:N0}");
-   AuditProgressTiming.Text=L.Display($"Écoulé : {AuditRun.Duration(run.Elapsed.TotalSeconds)}  •  Restant estimé (hors cache) : "+(run.RemainingSeconds is double remaining?AuditRun.Duration(remaining):"calcul…")+"  •  Vitesse MAME : "+(run.PerMinute is double rate?$"{rate:N1}/min":"calcul…")+$"  •  Cache : {run.Cached:N0}  •  Audits réels : {run.Live:N0}");
-   AuditProgressCurrent.Text=L.Display(run.Current);Progress.IsIndeterminate=false;Progress.Value=AuditProgressBar.Value;Footer.Text=L.Display(token.IsCancellationRequested?"Interruption demandée…":title+" • "+run.Done.ToString("N0")+" / "+run.Total.ToString("N0"));
+   AuditProgressTiming.Text=L.Display("Écoulé : ")+L.Display(AuditRun.Duration(run.Elapsed.TotalSeconds))+L.Display("  •  Restant estimé (hors cache) : ")+(run.RemainingSeconds is double remaining?L.Display(AuditRun.Duration(remaining)):L.Display("calcul…"))+L.Display("  •  Vitesse MAME : ")+(run.PerMinute is double rate?$"{rate:N1}/min":L.Display("calcul…"))+L.Display($"  •  Cache : {run.Cached:N0}  •  Audits réels : {run.Live:N0}");
+   AuditProgressCurrent.Text=run.Current;Progress.IsIndeterminate=false;Progress.Value=AuditProgressBar.Value;Footer.Text=token.IsCancellationRequested?L.Display("Interruption demandée…"):L.Display(title)+" • "+run.Done.ToString("N0")+" / "+run.Total.ToString("N0");
   }
   var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};timer.Tick+=(s,e)=>Render();timer.Start();Render();
   try{
@@ -409,7 +409,7 @@ public partial class MainWindow : Window {
  }
  void FinishAudit(AuditBatch batch,string title,bool showReport){
   Footer.Foreground=Brush(batch.Completed?(state.Dark?"#79DCA4":"#16774B"):(state.Dark?"#F4C77F":"#98631D"));
-  Footer.Text=L.Display((batch.Completed?"✓ "+title+" terminé":"⚠ "+title+" interrompu")+" — "+batch.Run.Done.ToString("N0")+"/"+batch.Run.Total.ToString("N0")+" ; résultats conservés.");
+  Footer.Text=(batch.Completed?"✓ ":"⚠ ")+L.Format(batch.Completed?"ZXPH0HPXZ terminé":"ZXPH0HPXZ interrompu",L.Display(title))+" — "+batch.Run.Done.ToString("N0")+"/"+batch.Run.Total.ToString("N0")+L.Display(" ; résultats conservés.");
   if(showReport)AuditReport(batch,title);
  }
  async Task<AuditWork> AuditOne(string exe,string version,string path,string id,AuditCache.Snapshot snapshot,bool useCache,CancellationToken token){
@@ -435,7 +435,7 @@ public partial class MainWindow : Window {
   if(package==null)return;InstallPreparedUpdate(package.Value);
  }
  void InstallPreparedUpdate((string Stage,UpdateManifest Manifest) update){
-  if(Choice("Installer RomSelect "+update.Manifest.Version,"L’application va se fermer puis redémarrer.\nLe catalogue, les sélections, les ROMs, les exports et MAME restent inchangés. L’exécutable actuel est mis en sauvegarde.",["Installer et redémarrer","Annuler"])!=0){Updater.Clean(update.Stage);return;}
+  if(Choice(L.Format("Installer RomSelect ZXPH0HPXZ",update.Manifest.Version),"L’application va se fermer puis redémarrer.\nLe catalogue, les sélections, les ROMs, les exports et MAME restent inchangés. L’exécutable actuel est mis en sauvegarde.",["Installer et redémarrer","Annuler"])!=0){Updater.Clean(update.Stage);return;}
   try{Persist();Updater.Launch(update.Stage,update.Manifest);Close();}catch(Exception ex){LocalizedMessage.Show(ex.Message,"Mise à jour");}
  }
  async void Mame_Click(object sender,RoutedEventArgs e){
@@ -446,7 +446,7 @@ public partial class MainWindow : Window {
   var p=new TextBox{Text=L.Display(state.MameFolder),IsReadOnly=true,Margin=new Thickness(0,12,0,3)};panel.Children.Add(p);
   var found=new TextBlock{Text=L.Display(MameTools.Find(state.MameFolder)??"Exécutable non trouvé"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)};panel.Children.Add(found);
   var versionLabel=new TextBlock{Text=L.Display("Détection de version…"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)};panel.Children.Add(versionLabel);
-  async Task Detect(){var exe=MameTools.Find(state.MameFolder);if(exe==null){versionLabel.Text=L.Display("Aucun MAME détecté");return;}try{var ver=await MameVersion(exe,CancellationToken.None);versionLabel.Text=L.Display("MAME "+ver+" • référentiel "+catalog.Version+(ver==catalog.Version?"  ✓ Correspondance":"  ⚠ Versions différentes"));versionLabel.Foreground=Brush(ver==catalog.Version?(state.Dark?"#79DCA4":"#16774B"):(state.Dark?"#F4C77F":"#98631D"));}catch(Exception ex){versionLabel.Text=L.Display("Version non détectée : "+ex.Message);}}
+  async Task Detect(){var exe=MameTools.Find(state.MameFolder);if(exe==null){versionLabel.Text=L.Display("Aucun MAME détecté");return;}try{var ver=await MameVersion(exe,CancellationToken.None);versionLabel.Text=L.Display("MAME ")+L.Display(ver)+" • "+L.Display("Référentiel ")+catalog.Version+L.Display(ver==catalog.Version?"  ✓ Correspondance":"  ⚠ Versions différentes");versionLabel.Foreground=Brush(ver==catalog.Version?(state.Dark?"#79DCA4":"#16774B"):(state.Dark?"#F4C77F":"#98631D"));}catch(Exception ex){versionLabel.Text=L.Display("Version non détectée : "+ex.Message);}}
   w.Loaded+=async(s,e)=>await Detect();
   var choose=new Button{Content=L.View("Choisir le dossier MAME...")};choose.Click+=async(a,b)=>{var f=PickFolder("Dossier contenant mame.exe",state.MameFolder);if(f==null)return;state.MameFolder=f;p.Text=f;found.Text=L.Display(MameTools.Find(f)??"Exécutable non trouvé");Persist();RefreshRows();await Detect();};panel.Children.Add(choose);
   void Add(string label,string id){var b=new Button{Content=L.View(label)};b.Click+=(s,e)=>{operation=id;w.DialogResult=true;};panel.Children.Add(b);}
@@ -468,7 +468,7 @@ public partial class MainWindow : Window {
   if(choice==1){var root=PickFolder("Dossier parent pour MAME",AppContext.BaseDirectory);if(root==null)return;dest=Path.Combine(root,"MAME-"+rel.Tag);}else if(choice!=0)return;
   if(Choice("Confirmer le téléchargement","Extraire dans : "+dest,["Télécharger et extraire","Annuler"])!=0)return;
   await Busy("Téléchargement de MAME...",async token=>{
-   var progress=new Progress<(long done,long total)>(q=>{Progress.IsIndeterminate=q.total<=0;if(q.total>0)Progress.Value=q.done*100.0/q.total;Footer.Text=L.Display("Téléchargement : "+Files.Size(q.done));});
+   var progress=new Progress<(long done,long total)>(q=>{Progress.IsIndeterminate=q.total<=0;if(q.total>0)Progress.Value=q.done*100.0/q.total;Footer.Text=L.Display("Téléchargement : ")+L.Size(Files.Size(q.done));});
    var exe=await MameTools.InstallAsync(rel,dest,progress,token);state.MameFolder=Path.GetDirectoryName(exe)!;Persist();RefreshRows();Footer.Text=L.Display("✓ MAME portable : "+exe);
    LocalizedMessage.Show("MAME extrait dans :\n"+dest+"\nLe référentiel peut être actualisé séparément.","MAME officiel");
   });

@@ -15,7 +15,7 @@ public sealed record UpdateComplete(string OldCache,string HostCache,string Prog
 public sealed record UpdateHistory(string Target,string Backup,string Hash);
 public static class Updater {
  public const string PublishedUrl=""; // Reserved: set to trusted HTTPS release URL when published.
- public const string CurrentVersion="1.10.0";
+ public const string CurrentVersion="1.11.0";
  static string Root=>Path.Combine(Files.DataDir,"Updates");
  static string History=>Path.Combine(Root,"previous.json");
  static string Hash(string path){using var f=File.OpenRead(path);return Convert.ToHexString(SHA256.HashData(f));}

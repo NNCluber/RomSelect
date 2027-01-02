@@ -6,13 +6,11 @@ Gestore gratuito di raccolte ROM MAME per Windows 10/11 x64. Identifica archivi,
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-72a4f2?logo=kofi)](https://ko-fi.com/M6F12DAJCX)
 
-## RomSelect 1.10
+## RomSelect 1.11
 
-- Guida offline ricercabile in 13 lingue, con spiegazioni di comandi, colonne, filtri, audit ed esportazioni.
-- Ricerca automatica degli aggiornamenti GitHub all’avvio, attiva per impostazione predefinita e configurabile; nessun download o installazione senza conferma.
-- Opzioni del token GitHub nascoste per repository pubblici, tranne la rimozione del token salvato.
-- Note Markdown leggibili, versione e dimensione sempre visibili, traduzioni con inglese come lingua di riserva.
-- Supporto facoltativo su Ko-fi; GitHub in inglese e documentazione multilingue.
+- Corretto lo stato attivo/disattivato del pre-audit automatico in tutte le lingue supportate.
+- Rivisti i messaggi dinamici di audit, avanzamento e conferma, le dimensioni dei download e le finestre di selezione file.
+- Completate le chiavi di traduzione mancanti nelle 13 lingue; aggiunti test di regressione.
 
 ## Installa / Aggiornamenti
 

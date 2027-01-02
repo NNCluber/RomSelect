@@ -1,19 +1,24 @@
-RomSelect 1.10 (1.10.0) — MAME ROM manager
+RomSelect 1.11 (1.11.0) — MAME ROM manager
 Developer: NCluber • Created with the help of ChatGPT (OpenAI).
 Copyright © 2026 NCluber. Free use; no resale or paid redistribution.
-Source repository: https://github.com/NNCluber/RomSelect (private).
+Source repository: https://github.com/NNCluber/RomSelect (public).
 Independent of MAME and OpenAI.
 
 Requirements: Windows 10/11 x64 desktop; self-contained C#/.NET 8/WPF/SQLite.
 No separate .NET installation or administrator privileges needed for per-user installation.
 ROMs, BIOS and MAME executables are not supplied. Local MAME is needed to audit ROMs.
 
-Installation: launch RomSelect_Setup_1.10.exe, choose language, installation type, folder
+Installation: launch RomSelect_Setup_1.11.exe, choose language, installation type, folder
 and shortcuts. Configure ROM source, export and MAME folders, or skip. Export is created
 when copying. The executable is not digitally signed.
-Update: use RomSelect_Update_1.10.zip through Configuration > Updates > Check for updates; do not extract
+Update: use RomSelect_Update_1.11.zip through Configuration > Updates > Check for updates; do not extract
 manually. Version, SHA-256 and size are checked; publisher authenticity is not.
 Settings, catalog, selections, logs and audit history are retained.
+
+1.11.0
+- Fixed the automatic pre-audit enabled/disabled label in every supported language.
+- Reviewed dynamic audit, progress and confirmation messages, download sizes and file-dialog labels.
+- Completed missing translation keys across all 13 languages; added localization regression tests.
 
 1.10.0
 - Searchable offline help in all 13 languages, including explanations of commands, columns, filters, audits and exports.

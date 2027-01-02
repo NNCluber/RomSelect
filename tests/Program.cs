@@ -25,4 +25,5 @@ try{
  var package=await Updater.Prepare(path,"",CancellationToken.None);Assert(package.Manifest.Version==args[1]&&File.Exists(Path.Combine(package.Stage,"candidate.exe")),"v1.9 validates SHA256, x64 PE and version and stages executable");Updater.Clean(package.Stage);
  await GitHubTests.Run(Files.DataDir);
  Release110Tests.Run();
+ Release111Tests.Run();
 }finally{Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();Directory.Delete(Files.DataDir,true);}

@@ -17,70 +17,21 @@ public static class L {
  public static string Current{get;private set;}="fr";
  static string Preference=>Path.Combine(Files.DataDir,"language.txt");
  public static bool HasPreference=>File.Exists(Preference);
- static readonly Lazy<Dictionary<string,Dictionary<string,string>>> Packs=new(()=>{
-  using var stream=typeof(L).Assembly.GetManifestResourceStream("RomSelect.localization.json")!;
-  return JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,string>>>(stream)??new();
- });
- static Dictionary<string,string> Empty=new();
- static Dictionary<string,string> Map=>Packs.Value.GetValueOrDefault(Current)??Empty;
- static readonly Regex Token=new(@"ZXPH(\d+)HPXZ");
- static readonly Dictionary<string,(Regex Pattern,string Result)[]> Patterns=new();
- static readonly Dictionary<string,KeyValuePair<string,string>[]> Fragments=new();
  public static ImageSource Logo=>new BitmapImage(new Uri("pack://application:,,,/Assets/romselect.png",UriKind.Absolute));
  public static void Load(){try{Set(HasPreference?File.ReadAllText(Preference).Trim():"fr");}catch{Set("fr");}}
  static string SystemLanguage(){var c=CultureInfo.InstalledUICulture;var id=c.Name;if(id.StartsWith("zh",StringComparison.OrdinalIgnoreCase))return id.Contains("Hant")||id.EndsWith("TW")||id.EndsWith("HK")||id.EndsWith("MO")?"zh-Hant":"zh-Hans";return Languages.Any(x=>x.Code==c.TwoLetterISOLanguageName)?c.TwoLetterISOLanguageName:"en";}
  static void Set(string code){Current=Languages.Any(x=>x.Code==code)?code:"fr";try{CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(Current);}catch{}}
  public static void Save(string code){Directory.CreateDirectory(Files.DataDir);var tmp=Preference+".tmp";File.WriteAllText(tmp,code);File.Move(tmp,Preference,true);}
- public static string Source(string text)=>Map.FirstOrDefault(x=>x.Value==text).Key??text;
+ public static string Source(string text)=>TranslationCatalog.Source(Current,text);
  public static object? View(object? value)=>value is string s?Display(s):value;
  public static void Direction(Window w){w.FlowDirection=Current=="ar"?FlowDirection.RightToLeft:FlowDirection.LeftToRight;}
  public static void Register(){
   EventManager.RegisterClassHandler(typeof(Window),FrameworkElement.LoadedEvent,new RoutedEventHandler((s,e)=>{if(s is Window w&&ReferenceEquals(w,e.OriginalSource))Direction(w);}),true);
   EventManager.RegisterClassHandler(typeof(TextBox),FrameworkElement.LoadedEvent,new RoutedEventHandler((s,e)=>{if(s is TextBox t&&ReferenceEquals(t,e.OriginalSource))t.FlowDirection=FlowDirection.LeftToRight;}),true);
  }
- static (Regex Pattern,string Result)[] Templates(){
-  if(Patterns.TryGetValue(Current,out var list))return list;
-  var result=new List<(Regex,string)>();
-  foreach(var kv in Map.Where(x=>Token.IsMatch(x.Key)).OrderByDescending(x=>x.Key.Length)){
-   // Match only templates that retain literal context; don't mistake game names or raw log lines for labels.
-   if(Token.Replace(kv.Key,"").Trim().Length<5)continue;
-   int pos=0;var pattern=new StringBuilder("^");foreach(Match m in Token.Matches(kv.Key)){pattern.Append(Regex.Escape(kv.Key[pos..m.Index])).Append("(?<p").Append(m.Groups[1].Value).Append(">.*?)");pos=m.Index+m.Length;}
-   pattern.Append(Regex.Escape(kv.Key[pos..])).Append('$');
-   try{result.Add((new Regex(pattern.ToString(),RegexOptions.Singleline,TimeSpan.FromMilliseconds(30)),kv.Value));}catch{}
-  }
-  return Patterns[Current]=result.ToArray();
- }
- static KeyValuePair<string,string>[] Parts(){
-  if(Fragments.TryGetValue(Current,out var list))return list;
-  return Fragments[Current]=Map.Where(x=>!Token.IsMatch(x.Key)&&x.Key.Trim().Length>=3&&x.Key!=x.Value&&(char.IsWhiteSpace(x.Key[0])||char.IsWhiteSpace(x.Key[^1])||x.Key.EndsWith(':')||x.Key.StartsWith(':')||x.Key.EndsWith("…"))).OrderByDescending(x=>x.Key.Length).ToArray();
- }
- public static string Display(string? value){
-  if(value==null)return "";if(Current=="fr"||value.Length==0)return value;
-  if(value.Contains("|*.")||value.Contains("|*.*"))return value;
-  if(Map.TryGetValue(value,out var result))return result; // preserve native file-dialog glob syntax
-  if(value.Length>4&&value[1]==':'&&value[2]=='\\'||value.StartsWith(@"\\")||value.StartsWith("https://"))return value;
-  foreach(var entry in Templates())try{
-   var match=entry.Pattern.Match(value);if(match.Success)return Token.Replace(entry.Result,m=>{var x=match.Groups["p"+m.Groups[1].Value].Value;return Map.GetValueOrDefault(x)??x;});
-  }catch(RegexMatchTimeoutException){}
-  // Translate only explicit UI fragments, not unrecognized raw MAME output or filename tokens.
-  if(value.Contains('\n'))return string.Join("\n",value.Split('\n').Select(line=>TranslateLine(line)));
-  return TranslateLine(value);
- }
- static string TranslateLine(string value){
-  if(Map.TryGetValue(value,out var exact))return exact;
-  if(value.Length<4||value.StartsWith(@"\\")||(value.Length>2&&value[1]==':'&&value[2]=='\\'))return value;
-  var parts=Parts();var b=new StringBuilder();int pos=0;
-  while(pos<value.Length){
-   KeyValuePair<string,string>? hit=null;
-   foreach(var p in parts)if(value.AsSpan(pos).StartsWith(p.Key.AsSpan(),StringComparison.Ordinal)){hit=p;break;}
-   if(hit is { } h){b.Append(h.Value);pos+=h.Key.Length;}else{b.Append(value[pos++]);}
-  }
-  var s=b.ToString();
-  // Common audit and metadata suffixes after the identifiers.
-  foreach(var label in new[]{"Valide","Invalide","Absente","Meilleur disponible","Indéterminé","Non vérifiée","Bonne","Imparfaite","Préliminaire","Inconnue","Présent","Absent","Machine / jeu","Clone","BIOS","Périphérique","Neo Geo","MAME / autre","Déjà présent","Non exporté","Dossier absent"})
-   if(s.EndsWith(": "+label,StringComparison.Ordinal)&&Map.TryGetValue(label,out var localized))return s[..^label.Length]+localized;
-  return s;
- }
+ public static string Display(string? value)=>TranslationCatalog.Display(Current,value);
+ public static string Format(string template,params string[] arguments)=>TranslationCatalog.Format(Current,template,arguments);
+ public static string Size(string value){var split=value.LastIndexOf(' ');return split>0?Format("ZXPH0HPXZ"+value[split..],value[..split]):value;}
  public static bool SelectLanguage(){
   Set(HasPreference?Current:SystemLanguage());
   var w=new Window{Title="RomSelect",Icon=Logo,Width=510,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen,FontSize=15,FontFamily=new FontFamily("Segoe UI")};

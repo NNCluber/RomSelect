@@ -21,7 +21,7 @@ public static class GitHubUpdates {
  static HttpClient Client()=>new(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){Timeout=Timeout.InfiniteTimeSpan};
  static HttpRequestMessage Request(Uri uri,string accept,string? token){
   var r=new HttpRequestMessage(HttpMethod.Get,uri);
-  r.Headers.UserAgent.ParseAdd("RomSelect/1.10");r.Headers.Accept.ParseAdd(accept);
+  r.Headers.UserAgent.ParseAdd("RomSelect/1.11");r.Headers.Accept.ParseAdd(accept);
   if(uri.Host.Equals("api.github.com",StringComparison.OrdinalIgnoreCase)){
    r.Headers.Add("X-GitHub-Api-Version","2022-11-28");
    if(token!=null){if(!ValidToken(token))throw new IOException("Jeton GitHub invalide.");r.Headers.Authorization=new AuthenticationHeaderValue("Bearer",token);}
